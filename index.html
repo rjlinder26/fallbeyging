@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="is">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fallbeyging — Icelandic Declension Drills</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: shake 0.35s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.94) translateY(4px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.22s ease-out forwards;
+    }
+
+    @keyframes waveBar {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    .audio-bar {
+      transform-origin: center;
+      animation: waveBar 0.75s ease-in-out infinite;
+    }
+    .audio-bar:nth-child(2) { animation-delay: 0.15s; }
+    .audio-bar:nth-child(3) { animation-delay: 0.3s; }
+    .audio-bar:nth-child(4) { animation-delay: 0.45s; }
+
+    /* Custom subtle scrollbar for deck modal */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col selection:bg-sky-200 selection:text-sky-900">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-4xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-[#0068B5] flex items-center justify-center shadow-sm shadow-sky-200 text-white font-extrabold text-lg tracking-tight">
+          F
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 leading-none">Fallbeyging</h1>
+          <p class="text-[11px] font-medium text-slate-500 mt-0.5 hidden sm:block">Íslenskar nafnorðabeygingar</p>
+        </div>
+      </div>
+
+      <!-- Stats & Controls -->
+      <div class="flex items-center flex-wrap gap-1.5 sm:gap-2">
+        <!-- Streak Pill -->
+        <div class="flex items-center gap-1 bg-amber-50 border border-amber-200/80 text-amber-800 px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold" title="Röð réttra svara (Streak)">
+          <svg class="w-4 h-4 text-amber-500 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M12.395 2.553a1 1 0 00-1.45-.385c-.345.23-.614.558-.822.88-.214.33-.403.713-.57 1.116-.334.804-.614 1.768-.84 2.734a31.365 31.365 0 00-.613 3.58 2.64 2.64 0 01-.945-1.067c-.328-.68-.398-1.534-.398-2.654A1 1 0 005.05 6.05 6.981 6.981 0 003 11a7 7 0 1011.95-4.95c-.592-.591-.98-.985-1.348-1.467-.363-.476-.724-1.063-1.207-2.03zM12.12 15.12A3 3 0 017 13s.879.5 2.5.5c0-1 .5-4 1.25-4.5.5 1 .786 1.293 1.371 1.879A2.99 2.99 0 0113 13a2.99 2.99 0 01-.879 2.121z" clip-rule="evenodd" />
+          </svg>
+          <span id="streak-count">0</span>
+        </div>
+
+        <!-- Accuracy Pill -->
+        <div class="flex items-center bg-sky-50 border border-sky-200/80 text-[#0068B5] px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold" title="Nákvæmni í fyrstu tilraun">
+          <span id="accuracy-pct">—</span>
+        </div>
+
+        <!-- Drill Mode Selector -->
+        <select id="mode-select" aria-label="Æfingahamur" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#0068B5]/30 cursor-pointer">
+          <option value="weighted">Áhersla á beygingar</option>
+          <option value="4form">4 myndir</option>
+          <option value="uniform">Öll 300 orð</option>
+        </select>
+
+        <!-- English Hint Toggle -->
+        <button id="hint-toggle-btn" type="button" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs sm:text-sm font-semibold transition-colors flex items-center gap-1" title="Sýna/fela enska þýðingu">
+          <span>Enska</span>
+          <span id="hint-toggle-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        </button>
+
+        <!-- Sound / Mute Toggle -->
+        <button id="mute-toggle-btn" type="button" class="p-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition-colors" title="Kveikja/slökkva á hljóði" aria-label="Hljóð">
+          <svg id="mute-icon-on" class="w-4 h-4 text-[#0068B5]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          </svg>
+          <svg id="mute-icon-off" class="w-4 h-4 text-slate-400 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+          </svg>
+        </button>
+
+        <!-- 300 Nouns Deck Button -->
+        <button id="open-deck-btn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition-colors shadow-sm">
+          300 Orð
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Drill Container -->
+  <main class="flex-1 flex items-center justify-center p-4 sm:p-6">
+    <div class="w-full max-w-lg bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-200/80 overflow-hidden">
+
+      <!-- Instant Cartoon Scene Card -->
+      <div id="scene-wrapper" class="relative pt-6 pb-6 px-6 flex flex-col items-center justify-center border-b border-slate-100 bg-sky-50/70 transition-colors duration-300">
+        <!-- Cartoon Card -->
+        <div id="cartoon-card" class="relative w-44 h-44 sm:w-48 sm:h-48 rounded-3xl bg-white shadow-md shadow-slate-200/70 border-2 border-white overflow-hidden flex items-center justify-center">
+          <!-- Category-Themed Pastel SVG Backdrop -->
+          <div id="scene-backdrop" class="absolute inset-0 pointer-events-none"></div>
+
+          <!-- Instant OpenMoji / Twemoji Cartoon Illustration -->
+          <img id="noun-image" alt="Cartoon illustration" class="relative z-10 w-32 h-32 sm:w-36 sm:h-36 object-contain drop-shadow-sm transition-transform duration-200" />
+
+          <!-- Final Crisp Emoji Fallback (hidden unless both SVGs fail) -->
+          <span id="emoji-fallback" class="relative z-10 text-7xl sm:text-8xl leading-none hidden select-none" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      <!-- Prompt & Options Section -->
+      <div class="p-6 sm:p-7">
+        <!-- Trigger + Blank Display + Inline Speaker -->
+        <div class="text-center mb-5">
+          <div class="inline-flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+            <span id="trigger-text" class="text-[#0068B5]">frá</span>
+            <span id="blank-slot" class="inline-block min-w-[6.5rem] border-b-4 border-slate-300 pb-0.5 px-2 text-slate-400 transition-all duration-200">
+              ______
+            </span>
+            <!-- Inline Speaker / Replay Button next to phrase -->
+            <button id="inline-audio-btn" type="button" disabled title="Hlusta á setningu (R)" aria-label="Hlusta á setningu" class="ml-1 p-2 rounded-full text-slate-300 bg-slate-100 cursor-not-allowed transition-all">
+              <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- English Translation directly underneath the trigger and noun -->
+          <div class="min-h-[1.35rem] mt-1.5 flex items-center justify-center">
+            <p id="english-translation-text" class="text-sm sm:text-[15px] font-medium text-slate-500 tracking-tight"></p>
+          </div>
+
+          <!-- Feedback / Case Badge / Audio Wave Row -->
+          <div class="h-9 mt-3 flex items-center justify-center gap-2">
+            <div id="feedback-banner" class="hidden items-center gap-2 text-xs sm:text-sm font-bold px-3.5 py-1 rounded-full border animate-pop">
+              <span id="feedback-text"></span>
+            </div>
+            <!-- Audio Playing Wave Indicator -->
+            <div id="audio-wave" class="hidden items-center gap-0.5 h-4 px-2 py-1 rounded-full bg-sky-50 border border-sky-200" aria-label="Spilar hljóð">
+              <span class="audio-bar w-0.5 h-3 bg-[#0068B5] rounded-full"></span>
+              <span class="audio-bar w-0.5 h-3 bg-teal-500 rounded-full"></span>
+              <span class="audio-bar w-0.5 h-3 bg-[#0068B5] rounded-full"></span>
+              <span class="audio-bar w-0.5 h-3 bg-teal-500 rounded-full"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Declined Noun Option Buttons -->
+        <div id="options-grid" class="grid grid-cols-2 gap-3">
+          <!-- Buttons injected dynamically -->
+        </div>
+
+        <!-- Bottom Action Bar (Replay Audio & Next/Skip) -->
+        <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+          <!-- Replay Audio Button -->
+          <button id="replay-audio-btn" type="button" disabled class="flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-400 bg-slate-100 cursor-not-allowed transition-all">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+            </svg>
+            <span id="audio-btn-label">Hlusta</span>
+            <kbd class="hidden sm:inline-block text-[10px] px-1.5 py-0.5 rounded bg-black/5 font-mono">R</kbd>
+          </button>
+
+          <!-- Keyboard Hint -->
+          <span class="hidden sm:inline text-[11px] font-medium text-slate-400">Lyklaborð: 1–4</span>
+
+          <!-- Skip / Next Button -->
+          <button id="next-drill-btn" type="button" class="flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">
+            <span id="next-btn-label">Sleppa</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- 300-Noun Deck Modal -->
+  <div id="deck-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white w-full max-w-3xl max-h-[86vh] rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden animate-pop">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">300 Algengustu Nafnorðin</h2>
+          <p id="deck-summary-text" class="text-xs text-slate-500 mt-0.5">Hleð orðalista...</p>
+        </div>
+        <button id="close-deck-btn" type="button" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors" aria-label="Loka">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Search & Filter Bar -->
+      <div class="px-6 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center gap-2">
+        <input id="deck-search" type="text" placeholder="Leita að íslensku eða ensku orði..." class="flex-1 min-w-[180px] px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#0068B5]/30 focus:border-[#0068B5]" />
+        <div class="flex items-center gap-1" id="deck-filter-group">
+          <button data-filter="all" class="deck-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white">Öll</button>
+          <button data-filter="4" class="deck-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-100">4 myndir</button>
+          <button data-filter="3" class="deck-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-100">3 myndir</button>
+          <button data-filter="2" class="deck-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-100">2 myndir</button>
+        </div>
+      </div>
+
+      <!-- Noun Table -->
+      <div class="flex-1 overflow-y-auto px-4 sm:px-6 py-3">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead class="sticky top-0 bg-white border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-400">
+            <tr>
+              <th class="py-2 pr-2 font-semibold w-10">Mynd</th>
+              <th class="py-2 px-2 font-semibold">Nf.</th>
+              <th class="py-2 px-2 font-semibold">Þf.</th>
+              <th class="py-2 px-2 font-semibold">Þgf.</th>
+              <th class="py-2 px-2 font-semibold">Ef.</th>
+              <th class="py-2 pl-2 font-semibold text-right">Enska</th>
+            </tr>
+          </thead>
+          <tbody id="deck-table-body" class="divide-y divide-slate-100">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 300 COMMON ICELANDIC NOUNS (WEIGHTED TOWARD HIGHER DECLENSION VARIATION)
+    // Format: [nf, tf, tgf, ef, gender, en, tags, emoji, category, isMass]
+    // =========================================================================
+    const RAW_NOUNS = [
+      // --- 4-FORM NOUNS (Strong Masculine & Irregular High-Variation) ---
+      ["hestur", "hest", "hesti", "hests", "m", "horse", ["animal"], "🐴", "animal", false],
+      ["hundur", "hund", "hundi", "hunds", "m", "dog", ["animal"], "🐶", "animal", false],
+      ["köttur", "kött", "ketti", "kattar", "m", "cat", ["animal"], "🐱", "animal", false],
+      ["fiskur", "fisk", "fiski", "fisks", "m", "fish", ["animal", "food"], "🐟", "animal", false],
+      ["maður", "mann", "manni", "manns", "m", "man", ["person"], "👨", "person", false],
+      ["sonur", "son", "syni", "sonar", "m", "son", ["person"], "👦", "person", false],
+      ["vinur", "vin", "vini", "vinar", "m", "friend", ["person"], "🧑", "person", false],
+      ["gestur", "gest", "gesti", "gests", "m", "guest", ["person"], "🙋", "person", false],
+      ["konungur", "konung", "konungi", "konungs", "m", "king", ["person"], "🤴", "person", false],
+      ["prestur", "prest", "presti", "prests", "m", "priest", ["person"], "⛪", "person", false],
+      ["kokkur", "kokk", "kokki", "kokks", "m", "chef", ["person"], "👨‍🍳", "person", false],
+      ["smiður", "smið", "smiði", "smiðs", "m", "carpenter", ["person"], "👷", "person", false],
+      ["þjónn", "þjón", "þjóni", "þjóns", "m", "waiter", ["person"], "🤵", "person", false],
+      ["þjófur", "þjóf", "þjófi", "þjófs", "m", "thief", ["person"], "🥷", "person", false],
+      ["unglingur", "ungling", "unglingi", "unglings", "m", "teenager", ["person"], "🧑‍🎓", "person", false],
+      ["sjómaður", "sjómann", "sjómanni", "sjómanns", "m", "sailor", ["person"], "⚓", "person", false],
+      ["flugmaður", "flugmann", "flugmanni", "flugmanns", "m", "pilot", ["person"], "👨‍✈️", "person", false],
+      ["listamaður", "listamann", "listamanni", "listamanns", "m", "artist", ["person"], "🧑‍🎨", "person", false],
+      ["ferðamaður", "ferðamann", "ferðamanni", "ferðamanns", "m", "tourist", ["person"], "🧳", "person", false],
+      ["eiginmaður", "eiginmann", "eiginmanni", "eiginmanns", "m", "husband", ["person"], "💑", "person", false],
+      ["álfur", "álf", "álfi", "álfs", "m", "elf", ["person"], "🧝", "person", false],
+      ["dvergur", "dverg", "dvergi", "dvergs", "m", "dwarf", ["person"], "🧔", "person", false],
+      ["engill", "engil", "engli", "engils", "m", "angel", ["person"], "👼", "person", false],
+      ["úlfur", "úlf", "úlfi", "úlfs", "m", "wolf", ["animal"], "🐺", "animal", false],
+      ["kálfur", "kálf", "kálfi", "kálfs", "m", "calf", ["animal"], "🐄", "animal", false],
+      ["hrútur", "hrút", "hrúti", "hrúts", "m", "ram", ["animal"], "🐏", "animal", false],
+      ["tarfur", "tarf", "tarfi", "tarfs", "m", "bull", ["animal"], "🐂", "animal", false],
+      ["froskur", "frosk", "froski", "frosks", "m", "frog", ["animal"], "🐸", "animal", false],
+      ["ormur", "orm", "ormi", "orms", "m", "worm", ["animal"], "🪱", "animal", false],
+      ["svanur", "svan", "svani", "svans", "m", "swan", ["animal"], "🦢", "animal", false],
+      ["snigill", "snigil", "snigli", "snigils", "m", "snail", ["animal"], "🐌", "animal", false],
+      ["þorskur", "þorsk", "þorski", "þorsks", "m", "cod", ["animal", "food"], "🐟", "animal", false],
+      ["kjúklingur", "kjúkling", "kjúklingi", "kjúklings", "m", "chicken", ["animal", "food"], "🍗", "food", false],
+      ["þröstur", "þröst", "þresti", "þrastar", "m", "thrush", ["animal"], "🐦", "animal", false],
+      ["dagur", "dag", "degi", "dags", "m", "day", ["time"], "☀️", "nature", false],
+      ["morgunn", "morgun", "morgni", "morguns", "m", "morning", ["time"], "🌅", "nature", false],
+      ["vindur", "vind", "vindi", "vinds", "m", "wind", ["weather"], "💨", "nature", true],
+      ["stormur", "storm", "stormi", "storms", "m", "storm", ["weather"], "⛈️", "nature", false],
+      ["eldur", "eld", "eldi", "elds", "m", "fire", ["nature"], "🔥", "nature", true],
+      ["steinn", "stein", "steini", "steins", "m", "stone", ["object", "material"], "🪨", "nature", false],
+      ["skógur", "skóg", "skógi", "skógar", "m", "forest", ["place", "nature"], "🌲", "nature", false],
+      ["fjörður", "fjörð", "firði", "fjarðar", "m", "fjord", ["place", "nature"], "🏔️", "nature", false],
+      ["jökull", "jökul", "jökli", "jökuls", "m", "glacier", ["place", "nature"], "🧊", "nature", false],
+      ["garður", "garð", "garði", "garðs", "m", "garden", ["place"], "🏡", "place", false],
+      ["vegur", "veg", "vegi", "vegar", "m", "road", ["place"], "🛣️", "place", false],
+      ["heimur", "heim", "heimi", "heims", "m", "world", ["place"], "🌍", "nature", false],
+      ["bátur", "bát", "báti", "báts", "m", "boat", ["vehicle"], "⛵", "vehicle", false],
+      ["vörubíll", "vörubíl", "vörubíl", "vörubíls", "m", "truck", ["vehicle"], "🚚", "vehicle", false],
+      ["kærleikur", "kærleik", "kærleika", "kærleiks", "m", "love", ["abstract"], "❤️", "abstract", true],
+      ["sannleikur", "sannleik", "sannleika", "sannleiks", "m", "truth", ["abstract"], "✨", "abstract", true],
+      ["friður", "frið", "friði", "friðar", "m", "peace", ["abstract"], "🕊️", "abstract", true],
+      ["kraftur", "kraft", "krafti", "krafts", "m", "power", ["abstract"], "⚡", "abstract", true],
+      ["draumur", "draum", "draumi", "draums", "m", "dream", ["abstract"], "💭", "abstract", false],
+      ["hugur", "hug", "huga", "hugar", "m", "mind", ["abstract"], "🧠", "abstract", false],
+      ["grátur", "grát", "gráti", "gráts", "m", "crying", ["abstract"], "😢", "abstract", true],
+      ["ostur", "ost", "osti", "osts", "m", "cheese", ["food"], "🧀", "food", true],
+      ["diskur", "disk", "diski", "disks", "m", "plate", ["object"], "🍽️", "object", false],
+      ["gaffall", "gaffal", "gaffli", "gaffals", "m", "fork", ["object"], "🍴", "object", false],
+      ["pottur", "pott", "potti", "potts", "m", "pot", ["object"], "🍲", "object", false],
+      ["ketill", "ketil", "katli", "ketils", "m", "kettle", ["object"], "🫖", "object", false],
+      ["spegill", "spegil", "spegli", "spegils", "m", "mirror", ["object"], "🪞", "object", false],
+      ["lykill", "lykil", "lykli", "lykils", "m", "key", ["object"], "🔑", "object", false],
+      ["blýantur", "blýant", "blýanti", "blýants", "m", "pencil", ["object"], "✏️", "object", false],
+      ["þráður", "þráð", "þræði", "þráðar", "m", "thread", ["object"], "🧵", "object", false],
+      ["söðull", "söðul", "söðli", "söðuls", "m", "saddle", ["object"], "🏇", "object", false],
+      ["kistill", "kistil", "kistli", "kistils", "m", "chest", ["object"], "🧰", "object", false],
+      ["hattur", "hatt", "hatti", "hatts", "m", "hat", ["clothing"], "🎩", "clothing", false],
+      ["trefill", "trefil", "trefli", "trefils", "m", "scarf", ["clothing"], "🧣", "clothing", false],
+      ["fótur", "fót", "fæti", "fótar", "m", "foot", ["body"], "🦶", "body", false],
+      ["munnur", "munn", "munni", "munns", "m", "mouth", ["body"], "👄", "body", false],
+      ["skeggur", "skegg", "skeggi", "skeggs", "m", "beard", ["body"], "🧔", "body", false],
+      ["völlur", "völl", "velli", "vallar", "m", "field", ["place", "nature"], "🏟️", "place", false],
+      ["kjörbúð", "kjörbúð", "kjörbúð", "kjörbúðar", "f", "grocery store", ["building", "place"], "🛒", "place", false],
+      ["köstull", "köstul", "köstli", "köstuls", "m", "castle", ["building", "place"], "🏰", "place", false],
+      ["þröskuldur", "þröskuld", "þröskuldi", "þröskulds", "m", "threshold", ["object"], "🚪", "place", false],
+      ["kistubotn", "kistubotn", "kistubotni", "kistubotns", "m", "bottom", ["object"], "📦", "object", false],
+      ["spónn", "spón", "spæni", "spóns", "m", "spoon", ["object"], "🥄", "object", false],
+      ["köngull", "köngul", "köngli", "könguls", "m", "pinecone", ["nature", "object"], "🌲", "nature", false],
+      ["hnullungur", "hnullung", "hnullungi", "hnullungs", "m", "boulder", ["nature"], "🪨", "nature", false],
+      ["kælibox", "kælibox", "kæliboxi", "kæliboxs", "n", "cooler", ["object"], "🧊", "object", false],
+      ["peningur", "pening", "peningi", "penings", "m", "coin", ["object"], "🪙", "object", false],
+      ["hringvegur", "hringveg", "hringvegi", "hringvegar", "m", "ring road", ["place"], "🛣️", "place", false],
+      ["þjóðvegur", "þjóðveg", "þjóðvegi", "þjóðvegar", "m", "highway", ["place"], "🛣️", "place", false],
+      ["flugvöllur", "flugvöll", "flugvelli", "flugvallar", "m", "airport", ["place", "building"], "✈️", "place", false],
+      ["leikvöllur", "leikvöll", "leikvelli", "leikvallar", "m", "playground", ["place"], "🛝", "place", false],
+      ["fótbolti", "fótbolta", "fótbolta", "fótbolta", "m", "soccer ball", ["object"], "⚽", "object", false],
+      ["kaffibolli", "kaffibolla", "kaffibolla", "kaffibolla", "m", "coffee cup", ["object"], "☕", "object", false],
+      ["mjólkurostur", "mjólkurost", "mjólkurosti", "mjólkurosts", "m", "dairy cheese", ["food"], "🧀", "food", true],
+      ["ísbjörn", "ísbjörn", "ísbirni", "ísbjarnar", "m", "polar bear", ["animal"], "🐻‍❄️", "animal", false],
+      ["hreindýr", "hreindýr", "hreindýri", "hreindýrs", "n", "reindeer", ["animal"], "🦌", "animal", false],
+      ["sólardagur", "sólardag", "sólardegi", "sólardags", "m", "sunny day", ["time", "weather"], "☀️", "nature", false],
+      ["afmælisdagur", "afmælisdag", "afmælisdegi", "afmælisdags", "m", "birthday", ["time"], "🎂", "abstract", false],
+      ["sunnudagur", "sunnudag", "sunnudegi", "sunnudags", "m", "Sunday", ["time"], "📅", "abstract", false],
+      ["mánudagur", "mánudag", "mánudegi", "mánudags", "m", "Monday", ["time"], "📅", "abstract", false],
+      ["föstudagur", "föstudag", "föstudegi", "föstudags", "m", "Friday", ["time"], "🎉", "abstract", false],
+      ["laugardagur", "laugardag", "laugardegi", "laugardags", "m", "Saturday", ["time"], "📅", "abstract", false],
+      ["sumardagur", "sumardag", "sumardegi", "sumardags", "m", "summer day", ["time"], "🌻", "nature", false],
+      ["vetrardagur", "vetrardag", "vetrardegi", "vetrardags", "m", "winter day", ["time"], "❄️", "nature", false],
+      ["veislumatur", "veislumat", "veislumat", "veislumatar", "m", "feast food", ["food"], "🍽️", "food", true],
+      ["morgunmatur", "morgunmat", "morgunmat", "morgunmatar", "m", "breakfast", ["food"], "🥐", "food", true],
+      ["kvöldmatur", "kvöldmat", "kvöldmat", "kvöldmatar", "m", "dinner", ["food"], "🍝", "food", true],
+      ["hádegismatur", "hádegismat", "hádegismat", "hádegismatar", "m", "lunch", ["food"], "🥪", "food", true],
+      ["garðyrkjumaður", "garðyrkjumann", "garðyrkjumanni", "garðyrkjumanns", "m", "gardener", ["person"], "🧑‍🌾", "person", false],
+      ["íþróttamaður", "íþróttamann", "íþróttamanni", "íþróttamanns", "m", "athlete", ["person"], "🏃", "person", false],
+      ["tónlistarmaður", "tónlistarmann", "tónlistarmanni", "tónlistarmanns", "m", "musician", ["person"], "🎸", "person", false],
+      ["lögreglumaður", "lögreglumann", "lögreglumanni", "lögreglumanns", "m", "police officer", ["person"], "👮", "person", false],
+      ["slökkviliðsmaður", "slökkviliðsmann", "slökkviliðsmanni", "slökkviliðsmanns", "m", "firefighter", ["person"], "🧑‍🚒", "person", false],
+      ["kaupmaður", "kaupmann", "kaupmanni", "kaupmanns", "m", "merchant", ["person"], "🧑‍💼", "person", false],
+      ["vinnudagur", "vinnudag", "vinnudegi", "vinnudags", "m", "workday", ["time"], "💼", "abstract", false],
+      ["frídagur", "frídag", "frídegi", "frídags", "m", "holiday", ["time"], "🏖️", "abstract", false],
+      ["hátíðisdagur", "hátíðisdag", "hátíðisdegi", "hátíðisdags", "m", "festival day", ["time"], "🎊", "abstract", false],
+      ["kastalagarður", "kastalagarð", "kastalagarði", "kastalagarðs", "m", "castle garden", ["place"], "🏰", "place", false],
+      ["skólagarður", "skólagarð", "skólagarði", "skólagarðs", "m", "schoolyard", ["place"], "🏫", "place", false],
+      ["dýragarður", "dýragarð", "dýragarði", "dýragarðs", "m", "zoo", ["place"], "🦁", "place", false],
+      ["þjóðgarður", "þjóðgarð", "þjóðgarði", "þjóðgarðs", "m", "national park", ["place", "nature"], "🏞️", "nature", false],
+      ["sveitabær", "sveitabæ", "sveitabæ", "sveitabæjar", "m", "farm", ["place", "building"], "🚜", "place", false],
+      ["seglskúta", "seglskútu", "seglskútu", "seglskútu", "f", "sailboat", ["vehicle"], "⛵", "vehicle", false],
+      ["kafbátur", "kafbát", "kafbáti", "kafbáts", "m", "submarine", ["vehicle"], "🚤", "vehicle", false],
+      ["vélbátur", "vélbát", "vélbáti", "vélbáts", "m", "motorboat", ["vehicle"], "🛥️", "vehicle", false],
+      ["árabátur", "árabát", "árabáti", "árabáts", "m", "rowboat", ["vehicle"], "🚣", "vehicle", false],
+      ["gullhringur", "gullhring", "gullhring", "gullhrings", "m", "gold ring", ["object"], "💍", "object", false],
+      ["trúarbrögð", "trúarbrögð", "trúarbrögðum", "trúarbragða", "n", "religion", ["abstract"], "🕊️", "abstract", true],
+      ["höfuðborg", "höfuðborg", "höfuðborg", "höfuðborgar", "f", "capital city", ["place"], "🏙️", "place", false],
+      ["stórborg", "stórborg", "stórborg", "stórborgar", "f", "metropolis", ["place"], "🌆", "place", false],
+      ["strætisvagn", "strætisvagn", "strætisvagni", "strætisvagns", "m", "bus", ["vehicle"], "🚌", "vehicle", false],
+      ["leigubíll", "leigubíl", "leigubíl", "leigubíls", "m", "taxi", ["vehicle"], "🚕", "vehicle", false],
+      ["sjúkrabíll", "sjúkrabíl", "sjúkrabíl", "sjúkrabíls", "m", "ambulance", ["vehicle"], "🚑", "vehicle", false],
+      ["lögreglubíll", "lögreglubíl", "lögreglubíl", "lögreglubíls", "m", "police car", ["vehicle"], "🚓", "vehicle", false],
+      ["eldgos", "eldgos", "eldgosi", "eldgoss", "n", "volcanic eruption", ["nature"], "🌋", "nature", false],
+      ["eldfjall", "eldfjall", "eldfjalli", "eldfjalls", "n", "volcano", ["nature", "place"], "🌋", "nature", false],
+      ["norðurljós", "norðurljós", "norðurljósi", "norðurljóss", "n", "northern lights", ["nature"], "🌌", "nature", true],
+      ["jarðskjálfti", "jarðskjálfta", "jarðskjálfta", "jarðskjálfta", "m", "earthquake", ["nature"], "🌍", "nature", false],
+      ["regnbogi", "regnboga", "regnboga", "regnboga", "m", "rainbow", ["nature"], "🌈", "nature", false],
+      ["skólabók", "skólabók", "skólabók", "skólabókar", "f", "textbook", ["object"], "📚", "object", false],
+      ["orðabók", "orðabók", "orðabók", "orðabókar", "f", "dictionary", ["object"], "📖", "object", false],
+      ["dagbók", "dagbók", "dagbók", "dagbókar", "f", "diary", ["object"], "📓", "object", false],
+      ["matreiðslubók", "matreiðslubók", "matreiðslubók", "matreiðslubókar", "f", "cookbook", ["object"], "📘", "object", false],
+      ["myndavél", "myndavél", "myndavél", "myndavélar", "f", "camera", ["object"], "📷", "object", false],
+      ["flugvél", "flugvél", "flugvél", "flugvélar", "f", "airplane", ["vehicle"], "✈️", "vehicle", false],
+      ["þvottavél", "þvottavél", "þvottavél", "þvottavélar", "f", "washing machine", ["object"], "🧺", "object", false],
+      ["kaffivél", "kaffivél", "kaffivél", "kaffivélar", "f", "coffee maker", ["object"], "☕", "object", false],
+
+      // --- 3-FORM NOUNS (Common Neuter, Masculine & Feminine) ---
+      ["hús", "hús", "húsi", "húss", "n", "house", ["building", "place"], "🏠", "place", false],
+      ["borð", "borð", "borði", "borðs", "n", "table", ["object"], "🪑", "object", false],
+      ["rúm", "rúm", "rúmi", "rúms", "n", "bed", ["object"], "🛏️", "object", false],
+      ["gólf", "gólf", "gólfi", "gólfs", "n", "floor", ["object"], "🧱", "place", false],
+      ["þak", "þak", "þaki", "þaks", "n", "roof", ["object"], "🏠", "place", false],
+      ["ljós", "ljós", "ljósi", "ljóss", "n", "light", ["object"], "💡", "object", false],
+      ["glas", "glas", "glasi", "glass", "n", "glass", ["object"], "🥛", "object", false],
+      ["vatn", "vatn", "vatni", "vatns", "n", "water", ["drink", "nature"], "💧", "food", true],
+      ["brauð", "brauð", "brauði", "brauðs", "n", "bread", ["food"], "🍞", "food", true],
+      ["smjör", "smjör", "smjöri", "smjörs", "n", "butter", ["food"], "🧈", "food", true],
+      ["kjöt", "kjöt", "kjöti", "kjöts", "n", "meat", ["food"], "🥩", "food", true],
+      ["egg", "egg", "eggi", "eggs", "n", "egg", ["food"], "🥚", "food", false],
+      ["salt", "salt", "salti", "salts", "n", "salt", ["food"], "🧂", "food", true],
+      ["vín", "vín", "víni", "víns", "n", "wine", ["drink"], "🍷", "food", true],
+      ["öl", "öl", "öli", "öls", "n", "ale", ["drink"], "🍺", "food", true],
+      ["barn", "barn", "barni", "barns", "n", "child", ["person"], "🧒", "person", false],
+      ["fólk", "fólk", "fólki", "fólks", "n", "people", ["person"], "👥", "person", true],
+      ["nafn", "nafn", "nafni", "nafns", "n", "name", ["abstract"], "🏷️", "abstract", false],
+      ["orð", "orð", "orði", "orðs", "n", "word", ["abstract"], "💬", "abstract", false],
+      ["bréf", "bréf", "bréfi", "bréfs", "n", "letter", ["object"], "✉️", "object", false],
+      ["blað", "blað", "blaði", "blaðs", "n", "sheet of paper", ["object"], "📄", "object", false],
+      ["kort", "kort", "korti", "korts", "n", "map", ["object"], "🗺️", "object", false],
+      ["land", "land", "landi", "lands", "n", "country", ["place"], "🇮🇸", "place", false],
+      ["fjall", "fjall", "fjalli", "fjalls", "n", "mountain", ["place", "nature"], "⛰️", "nature", false],
+      ["haf", "haf", "hafi", "hafs", "n", "ocean", ["place", "nature"], "🌊", "nature", false],
+      ["lón", "lón", "lóni", "lóns", "n", "lagoon", ["place", "nature"], "🏞️", "nature", false],
+      ["ský", "ský", "skýi", "skýs", "n", "cloud", ["weather", "nature"], "☁️", "nature", false],
+      ["regn", "regn", "regni", "regns", "n", "rain", ["weather"], "🌧️", "nature", true],
+      ["veður", "veður", "veðri", "veðurs", "n", "weather", ["weather"], "🌤️", "nature", true],
+      ["ár", "ár", "ári", "árs", "n", "year", ["time"], "🗓️", "abstract", false],
+      ["sumar", "sumar", "sumri", "sumars", "n", "summer", ["time"], "☀️", "nature", false],
+      ["vor", "vor", "vori", "vors", "n", "spring", ["time"], "🌷", "nature", false],
+      ["haust", "haust", "hausti", "hausts", "n", "autumn", ["time"], "🍂", "nature", false],
+      ["kvöld", "kvöld", "kvöldi", "kvölds", "n", "evening", ["time"], "🌆", "nature", false],
+      ["líf", "líf", "lífi", "lífs", "n", "life", ["abstract"], "🌱", "abstract", true],
+      ["blóð", "blóð", "blóði", "blóðs", "n", "blood", ["body"], "🩸", "body", true],
+      ["bein", "bein", "beini", "beins", "n", "bone", ["body"], "🦴", "body", false],
+      ["hár", "hár", "hári", "hárs", "n", "hair", ["body"], "💇", "body", true],
+      ["höfuð", "höfuð", "höfði", "höfuðs", "n", "head", ["body"], "🗣️", "body", false],
+      ["andlit", "andlit", "andliti", "andlits", "n", "face", ["body"], "🙂", "body", false],
+      ["nef", "nef", "nefi", "nefs", "n", "nose", ["body"], "👃", "body", false],
+      ["skip", "skip", "skipi", "skips", "n", "ship", ["vehicle"], "🚢", "vehicle", false],
+      ["hjól", "hjól", "hjóli", "hjóls", "n", "bicycle", ["vehicle"], "🚲", "vehicle", false],
+      ["flug", "flug", "flugi", "flugs", "n", "flight", ["abstract"], "🛫", "vehicle", false],
+      ["gull", "gull", "gulli", "gulls", "n", "gold", ["material"], "🥇", "object", true],
+      ["silfur", "silfur", "silfri", "silfurs", "n", "silver", ["material"], "🥈", "object", true],
+      ["járn", "járn", "járni", "járns", "n", "iron", ["material"], "⚙️", "object", true],
+      ["blóm", "blóm", "blómi", "blóms", "n", "flower", ["nature", "object"], "🌸", "nature", false],
+      ["gras", "gras", "grasi", "grass", "n", "grass", ["nature"], "🌿", "nature", true],
+      ["dýr", "dýr", "dýri", "dýrs", "n", "animal", ["animal"], "🐾", "animal", false],
+      ["lamb", "lamb", "lambi", "lambs", "n", "lamb", ["animal"], "🐑", "animal", false],
+      ["svín", "svín", "svíni", "svíns", "n", "pig", ["animal"], "🐷", "animal", false],
+      ["ljón", "ljón", "ljóni", "ljóns", "n", "lion", ["animal"], "🦁", "animal", false],
+      ["verð", "verð", "verði", "verðs", "n", "price", ["abstract"], "🏷️", "abstract", false],
+      ["verk", "verk", "verki", "verks", "n", "task", ["abstract"], "📋", "abstract", false],
+      ["starf", "starf", "starfi", "starfs", "n", "job", ["abstract"], "💼", "abstract", false],
+      ["mál", "mál", "máli", "máls", "n", "language", ["abstract"], "🗣️", "abstract", false],
+      ["lag", "lag", "lagi", "lags", "n", "song", ["abstract"], "🎵", "abstract", false],
+      ["hljóð", "hljóð", "hljóði", "hljóðs", "n", "sound", ["abstract"], "🔊", "abstract", false],
+      ["svar", "svar", "svari", "svars", "n", "answer", ["abstract"], "💡", "abstract", false],
+      ["ráð", "ráð", "ráði", "ráðs", "n", "advice", ["abstract"], "🤝", "abstract", true],
+      ["skref", "skref", "skrefi", "skrefs", "n", "step", ["abstract"], "👣", "abstract", false],
+      ["mark", "mark", "marki", "marks", "n", "goal", ["abstract"], "🥅", "abstract", false],
+      ["lið", "lið", "liði", "liðs", "n", "team", ["person"], "🏆", "person", false],
+      ["bókasafn", "bókasafn", "bókasafni", "bókasafns", "n", "library", ["building", "place"], "🏛️", "place", false],
+      ["sjúkrahús", "sjúkrahús", "sjúkrahúsi", "sjúkrahúss", "n", "hospital", ["building", "place"], "🏥", "place", false],
+      ["hótel", "hótel", "hóteli", "hótels", "n", "hotel", ["building", "place"], "🏨", "place", false],
+      ["safn", "safn", "safni", "safns", "n", "museum", ["building", "place"], "🖼️", "place", false],
+      ["leikhús", "leikhús", "leikhúsi", "leikhúss", "n", "theater", ["building", "place"], "🎭", "place", false],
+      ["bíó", "bíó", "bíói", "bíós", "n", "cinema", ["building", "place"], "🎬", "place", false],
+      ["eldhús", "eldhús", "eldhúsi", "eldhúss", "n", "kitchen", ["place"], "🍳", "place", false],
+      ["baðherbergi", "baðherbergi", "baðherbergi", "baðherbergis", "n", "bathroom", ["place"], "🛁", "place", false],
+      ["svefnherbergi", "svefnherbergi", "svefnherbergi", "svefnherbergis", "n", "bedroom", ["place"], "🛏️", "place", false],
+      ["te", "te", "tei", "tes", "n", "tea", ["drink"], "🍵", "food", true],
+      ["fugl", "fugl", "fugli", "fugls", "m", "bird", ["animal"], "🐦", "animal", false],
+      ["hrafn", "hrafn", "hrafni", "hrafns", "m", "raven", ["animal"], "🐦‍⬛", "animal", false],
+      ["björn", "björn", "birni", "bjarnar", "m", "bear", ["animal"], "🐻", "animal", false],
+      ["örn", "örn", "erni", "arnar", "m", "eagle", ["animal"], "🦅", "animal", false],
+      ["bíll", "bíl", "bíl", "bíls", "m", "car", ["vehicle"], "🚗", "vehicle", false],
+      ["vetur", "vetur", "vetri", "vetrar", "m", "winter", ["time"], "❄️", "nature", false],
+      ["snjór", "snjó", "snjó", "snjós", "m", "snow", ["weather"], "🌨️", "nature", true],
+      ["dalur", "dal", "dal", "dals", "m", "valley", ["place", "nature"], "🏞️", "nature", false],
+      ["stígur", "stíg", "stíg", "stígs", "m", "path", ["place"], "🥾", "place", false],
+      ["bær", "bæ", "bæ", "bæjar", "m", "town", ["place"], "🏘️", "place", false],
+      ["staður", "stað", "stað", "staðar", "m", "place", ["place"], "📍", "place", false],
+      ["drengur", "dreng", "dreng", "drengs", "m", "boy", ["person"], "👦", "person", false],
+      ["strákur", "strák", "strák", "stráks", "m", "boy", ["person"], "🧒", "person", false],
+      ["karl", "karl", "karli", "karls", "m", "old man", ["person"], "👴", "person", false],
+      ["læknir", "lækni", "lækni", "læknis", "m", "doctor", ["person"], "🩺", "person", false],
+      ["leikur", "leik", "leik", "leiks", "m", "game", ["abstract"], "🎮", "abstract", false],
+      ["söngur", "söng", "söng", "söngs", "m", "song", ["abstract"], "🎤", "abstract", false],
+      ["draugur", "draug", "draug", "draugs", "m", "ghost", ["person"], "👻", "abstract", false],
+      ["hlátur", "hlátur", "hlátri", "hláturs", "m", "laughter", ["abstract"], "😂", "abstract", true],
+      ["svefn", "svefn", "svefni", "svefns", "m", "sleep", ["abstract"], "😴", "abstract", true],
+      ["matur", "mat", "mat", "matar", "m", "food", ["food"], "🍽️", "food", true],
+      ["sykur", "sykur", "sykri", "sykurs", "m", "sugar", ["food"], "🍬", "food", true],
+      ["drykkur", "drykk", "drykk", "drykkjar", "m", "drink", ["drink"], "🥤", "food", false],
+      ["hnífur", "hníf", "hníf", "hnífs", "m", "knife", ["object"], "🔪", "object", false],
+      ["ofn", "ofn", "ofni", "ofns", "m", "oven", ["object"], "🔥", "object", false],
+      ["stóll", "stól", "stól", "stóls", "m", "chair", ["object"], "🪑", "object", false],
+      ["bekkur", "bekk", "bekk", "bekks", "m", "bench", ["object"], "🪑", "object", false],
+      ["skápur", "skáp", "skáp", "skáps", "m", "cabinet", ["object"], "🚪", "object", false],
+      ["veggur", "vegg", "vegg", "veggs", "m", "wall", ["object"], "🧱", "place", false],
+      ["hamar", "hamar", "hamri", "hamars", "m", "hammer", ["object"], "🔨", "object", false],
+      ["sekkur", "sekk", "sekk", "sekks", "m", "sack", ["object"], "🎒", "object", false],
+      ["skjár", "skjá", "skjá", "skjás", "m", "screen", ["object"], "🖥️", "object", false],
+      ["hringur", "hring", "hring", "hrings", "m", "ring", ["object"], "💍", "object", false],
+      ["kjóll", "kjól", "kjól", "kjóls", "m", "dress", ["clothing"], "👗", "clothing", false],
+      ["skór", "skó", "skó", "skós", "m", "shoe", ["clothing"], "👟", "clothing", false],
+      ["sokkur", "sokk", "sokk", "sokks", "m", "sock", ["clothing"], "🧦", "clothing", false],
+      ["fingur", "fingur", "fingri", "fingurs", "m", "finger", ["body"], "☝️", "body", false],
+      ["handleggur", "handlegg", "handlegg", "handleggs", "m", "arm", ["body"], "💪", "body", false],
+      ["hryggur", "hrygg", "hrygg", "hryggs", "m", "back", ["body"], "🦴", "body", false],
+      ["hæll", "hæl", "hæl", "hæls", "m", "heel", ["body"], "🦶", "body", false],
+      ["hönd", "hönd", "hendi", "handar", "f", "hand", ["body"], "✋", "body", false],
+      ["hvalur", "hval", "hval", "hvals", "m", "whale", ["animal"], "🐋", "animal", false],
+      ["refur", "ref", "ref", "refs", "m", "fox", ["animal"], "🦊", "animal", false],
+      ["selur", "sel", "sel", "sels", "m", "seal", ["animal"], "🦭", "animal", false],
+      ["fíll", "fíl", "fíl", "fíls", "m", "elephant", ["animal"], "🐘", "animal", false],
+      ["sauður", "sauð", "sauð", "sauðar", "m", "sheep", ["animal"], "🐑", "animal", false],
+      ["skógarbjörn", "skógarbjörn", "skógarbirni", "skógarbjarnar", "m", "brown bear", ["animal"], "🐻", "animal", false],
+      ["kex", "kex", "kexi", "kexs", "n", "biscuit", ["food"], "🍪", "food", true],
+      ["hrísgrjón", "hrísgrjón", "hrísgrjóni", "hrísgrjóns", "n", "rice", ["food"], "🍚", "food", true],
+      ["súkkulaði", "súkkulaði", "súkkulaði", "súkkulaðis", "n", "chocolate", ["food"], "🍫", "food", true],
+      ["hunang", "hunang", "hunangi", "hunangs", "n", "honey", ["food"], "🍯", "food", true],
+      ["hveiti", "hveiti", "hveiti", "hveitis", "n", "flour", ["food"], "🌾", "food", true],
+      ["kál", "kál", "káli", "káls", "n", "cabbage", ["food"], "🥬", "food", true],
+      ["ber", "ber", "beri", "bers", "n", "berry", ["food"], "🫐", "food", false],
+      ["vopn", "vopn", "vopni", "vopns", "n", "weapon", ["object"], "⚔️", "object", false],
+      ["sverð", "sverð", "sverði", "sverðs", "n", "sword", ["object"], "🗡️", "object", false],
+      ["skjöldur", "skjöld", "skildi", "skjaldar", "m", "shield", ["object"], "🛡️", "object", false],
+      ["tjald", "tjald", "tjaldi", "tjalds", "n", "tent", ["object", "place"], "⛺", "place", false],
+      ["reipi", "reipi", "reipi", "reipis", "n", "rope", ["object"], "🪢", "object", false],
+      ["kerti", "kerti", "kerti", "kertis", "n", "candle", ["object"], "🕯️", "object", false],
+      ["teppi", "teppi", "teppi", "teppis", "n", "blanket", ["object"], "🛋️", "object", false],
+      ["belta", "belti", "belti", "beltis", "n", "belt", ["clothing"], "👖", "clothing", false],
+      ["úlpa", "úlpu", "úlpu", "úlpu", "f", "parka", ["clothing"], "🧥", "clothing", false],
+      ["peysa", "peysu", "peysu", "peysu", "f", "sweater", ["clothing"], "🧶", "clothing", false],
+      ["skyrtu", "skyrtu", "skyrtu", "skyrtu", "f", "shirt", ["clothing"], "👔", "clothing", false],
+      ["pils", "pils", "pilsi", "pils", "n", "skirt", ["clothing"], "👗", "clothing", false],
+      ["úr", "úr", "úri", "úrs", "n", "watch", ["object"], "⌚", "object", false],
+      ["sjónvarp", "sjónvarp", "sjónvarpi", "sjónvarps", "n", "television", ["object"], "📺", "object", false],
+      ["útvarp", "útvarp", "útvarpi", "útvarps", "n", "radio", ["object"], "📻", "object", false],
+      ["hljóðfæri", "hljóðfæri", "hljóðfæri", "hljóðfæris", "n", "instrument", ["object"], "🎻", "object", false],
+      ["píanó", "píanó", "píanói", "píanós", "n", "piano", ["object"], "🎹", "object", false],
+
+      // --- 2-FORM NOUNS (Including búð & high-frequency everyday words) ---
+      ["búð", "búð", "búð", "búðar", "f", "store", ["building", "place"], "🏪", "place", false],
+      ["bók", "bók", "bók", "bókar", "f", "book", ["object"], "📕", "object", false],
+      ["borg", "borg", "borg", "borgar", "f", "city", ["place"], "🏙️", "place", false],
+      ["brú", "brú", "brú", "brúar", "f", "bridge", ["place"], "🌉", "place", false],
+      ["gata", "götu", "götu", "götu", "f", "street", ["place"], "🛣️", "place", false],
+      ["kirkja", "kirkju", "kirkju", "kirkju", "f", "church", ["building", "place"], "⛪", "place", false],
+      ["skóli", "skóla", "skóla", "skóla", "m", "school", ["building", "place"], "🏫", "place", false],
+      ["banki", "banka", "banka", "banka", "m", "bank", ["building", "place"], "🏦", "place", false],
+      ["bakarí", "bakarí", "bakaríi", "bakarís", "n", "bakery", ["building", "place"], "🥐", "place", false],
+      ["kaffihús", "kaffihús", "kaffihúsi", "kaffihúss", "n", "café", ["building", "place"], "☕", "place", false],
+      ["veitingastaður", "veitingastað", "veitingastað", "veitingastaðar", "m", "restaurant", ["building", "place"], "🍽️", "place", false],
+      ["sundlaug", "sundlaug", "sundlaug", "sundlaugar", "f", "swimming pool", ["place"], "🏊", "place", false],
+      ["höfn", "höfn", "höfn", "hafnar", "f", "harbor", ["place"], "⚓", "place", false],
+      ["eyja", "eyju", "eyju", "eyju", "f", "island", ["place", "nature"], "🏝️", "nature", false],
+      ["strönd", "strönd", "strönd", "strandar", "f", "beach", ["place", "nature"], "🏖️", "nature", false],
+      ["á", "á", "á", "ár", "f", "river", ["place", "nature"], "🏞️", "nature", false],
+      ["sól", "sól", "sól", "sólar", "f", "sun", ["nature"], "☀️", "nature", false],
+      ["stjarna", "stjörnu", "stjörnu", "stjörnu", "f", "star", ["nature"], "⭐", "nature", false],
+      ["máni", "mána", "mána", "mána", "m", "moon", ["nature"], "🌙", "nature", false],
+      ["jörð", "jörð", "jörð", "jarðar", "f", "earth", ["nature"], "🌍", "nature", false],
+      ["nótt", "nótt", "nóttu", "nætur", "f", "night", ["time"], "🌃", "nature", false],
+      ["vika", "viku", "viku", "viku", "f", "week", ["time"], "📅", "abstract", false],
+      ["klukka", "klukku", "klukku", "klukku", "f", "clock", ["object"], "⏰", "object", false],
+      ["stund", "stund", "stund", "stundar", "f", "moment", ["time"], "⏳", "abstract", false],
+      ["tími", "tíma", "tíma", "tíma", "m", "time", ["time"], "🕒", "abstract", true],
+      ["kona", "konu", "konu", "konu", "f", "woman", ["person"], "👩", "person", false],
+      ["stelpa", "stelpu", "stelpu", "stelpu", "f", "girl", ["person"], "👧", "person", false],
+      ["móðir", "móður", "móður", "móður", "f", "mother", ["person"], "👩‍👧", "person", false],
+      ["faðir", "föður", "föður", "föður", "m", "father", ["person"], "👨‍👦", "person", false],
+      ["bróðir", "bróður", "bróður", "bróður", "m", "brother", ["person"], "👦", "person", false],
+      ["systir", "systur", "systur", "systur", "f", "sister", ["person"], "👧", "person", false],
+      ["dóttir", "dóttur", "dóttur", "dóttur", "f", "daughter", ["person"], "👧", "person", false],
+      ["afi", "afa", "afa", "afa", "m", "grandfather", ["person"], "👴", "person", false],
+      ["amma", "ömmu", "ömmu", "ömmu", "f", "grandmother", ["person"], "👵", "person", false],
+      ["frændi", "frænda", "frænda", "frænda", "m", "uncle", ["person"], "👨", "person", false],
+      ["frænka", "frænku", "frænku", "frænku", "f", "aunt", ["person"], "👩", "person", false],
+      ["kennari", "kennara", "kennara", "kennara", "m", "teacher", ["person"], "🧑‍🏫", "person", false],
+      ["nemandi", "nemanda", "nemanda", "nemanda", "m", "student", ["person"], "🎓", "person", false],
+      ["bóndi", "bónda", "bónda", "bónda", "m", "farmer", ["person"], "👨‍🌾", "person", false],
+      ["nágranni", "nágranna", "nágranna", "nágranna", "m", "neighbor", ["person"], "🏘️", "person", false],
+      ["drottning", "drottningu", "drottningu", "drottningar", "f", "queen", ["person"], "👸", "person", false],
+      ["hetja", "hetju", "hetju", "hetju", "f", "hero", ["person"], "🦸", "person", false],
+      ["kaffi", "kaffi", "kaffi", "kaffis", "n", "coffee", ["drink"], "☕", "food", true],
+      ["mjólk", "mjólk", "mjólk", "mjólkur", "f", "milk", ["drink"], "🥛", "food", true],
+      ["bjór", "bjór", "bjór", "bjórs", "m", "beer", ["drink"], "🍺", "food", true],
+      ["safi", "safa", "safa", "safa", "m", "juice", ["drink"], "🧃", "food", true],
+      ["súpa", "súpu", "súpu", "súpu", "f", "soup", ["food"], "🍲", "food", true],
+      ["kaka", "köku", "köku", "köku", "f", "cake", ["food"], "🍰", "food", false],
+      ["pítsa", "pítsu", "pítsu", "pítsu", "f", "pizza", ["food"], "🍕", "food", false],
+      ["epli", "epli", "epli", "eplis", "n", "apple", ["food"], "🍎", "food", false],
+      ["banani", "banana", "banana", "banana", "m", "banana", ["food"], "🍌", "food", false],
+      ["appelsína", "appelsínu", "appelsínu", "appelsínu", "f", "orange", ["food"], "🍊", "food", false],
+      ["tómatur", "tómat", "tómati", "tómats", "m", "tomato", ["food"], "🍅", "food", false],
+      ["gulrót", "gulrót", "gulrót", "gulrótar", "f", "carrot", ["food"], "🥕", "food", false],
+      ["kartafla", "kartöflu", "kartöflu", "kartöflu", "f", "potato", ["food"], "🥔", "food", false],
+      ["laukur", "lauk", "lauk", "lauks", "m", "onion", ["food"], "🧅", "food", false],
+      ["bolli", "bolla", "bolla", "bolla", "m", "cup", ["object"], "☕", "object", false],
+      ["skál", "skál", "skál", "skálar", "f", "bowl", ["object"], "🥣", "object", false],
+      ["flaska", "flösku", "flösku", "flösku", "f", "bottle", ["object"], "🍼", "object", false],
+      ["panna", "pönnu", "pönnu", "pönnu", "f", "frying pan", ["object"], "🍳", "object", false],
+      ["gluggi", "glugga", "glugga", "glugga", "m", "window", ["object"], "🪟", "place", false],
+      ["hurð", "hurð", "hurð", "hurðar", "f", "door", ["object"], "🚪", "place", false],
+      ["lampa", "lampa", "lampa", "lampa", "m", "lamp", ["object"], "🛋️", "object", false],
+      ["kassi", "kassa", "kassa", "kassa", "m", "box", ["object"], "📦", "object", false],
+      ["poki", "poka", "poka", "poka", "m", "bag", ["object"], "🛍️", "object", false],
+      ["taska", "tösku", "tösku", "tösku", "f", "backpack", ["object"], "🎒", "object", false],
+      ["penni", "penna", "penna", "penna", "m", "pen", ["object"], "🖊️", "object", false],
+      ["sími", "síma", "síma", "síma", "m", "phone", ["object"], "📱", "object", false],
+      ["tölva", "tölvu", "tölvu", "tölvu", "f", "computer", ["object"], "💻", "object", false],
+      ["mynd", "mynd", "mynd", "myndar", "f", "picture", ["object"], "🖼️", "object", false],
+      ["gjöf", "gjöf", "gjöf", "gjafar", "f", "gift", ["object"], "🎁", "object", false],
+      ["jakki", "jakka", "jakka", "jakka", "m", "jacket", ["clothing"], "🧥", "clothing", false],
+      ["frakki", "frakka", "frakka", "frakka", "m", "coat", ["clothing"], "🧥", "clothing", false],
+      ["hanski", "hanska", "hanska", "hanska", "m", "glove", ["clothing"], "🧤", "clothing", false],
+      ["húfa", "húfu", "húfu", "húfu", "f", "beanie", ["clothing"], "🧢", "clothing", false],
+      ["tönn", "tönn", "tönn", "tannar", "f", "tooth", ["body"], "🦷", "body", false],
+      ["nögl", "nögl", "nögl", "naglar", "f", "fingernail", ["body"], "💅", "body", false],
+      ["magi", "maga", "maga", "maga", "m", "stomach", ["body"], "🫄", "body", false],
+      ["heili", "heila", "heila", "heila", "m", "brain", ["body"], "🧠", "body", false],
+      ["háls", "háls", "hálsi", "háls", "m", "neck", ["body"], "🧣", "body", false],
+      ["kýr", "kú", "kú", "kýr", "f", "cow", ["animal"], "🐄", "animal", false],
+      ["mús", "mús", "mús", "músar", "f", "mouse", ["animal"], "🐭", "animal", false],
+      ["kanína", "kanínu", "kanínu", "kanínu", "f", "rabbit", ["animal"], "🐰", "animal", false],
+      ["geit", "geit", "geit", "geitar", "f", "goat", ["animal"], "🐐", "animal", false],
+      ["api", "apa", "apa", "apa", "m", "monkey", ["animal"], "🐒", "animal", false],
+      ["önd", "önd", "önd", "andar", "f", "duck", ["animal"], "🦆", "animal", false],
+      ["fluga", "flugu", "flugu", "flugu", "f", "fly", ["animal"], "🪰", "animal", false],
+      ["býfluga", "býflugu", "býflugu", "býflugu", "f", "bee", ["animal"], "🐝", "animal", false],
+      ["tré", "tré", "tré", "trés", "n", "tree", ["nature"], "🌳", "nature", false],
+      ["ís", "ís", "ís", "íss", "m", "ice", ["nature", "food"], "🧊", "nature", true],
+      ["foss", "foss", "fossi", "foss", "m", "waterfall", ["place", "nature"], "🏞️", "nature", false],
+      ["dans", "dans", "dansi", "dans", "m", "dance", ["abstract"], "💃", "abstract", false],
+      ["saga", "sögu", "sögu", "sögu", "f", "story", ["abstract"], "📖", "abstract", false],
+      ["spurning", "spurningu", "spurningu", "spurningar", "f", "question", ["abstract"], "❓", "abstract", false],
+      ["hugmynd", "hugmynd", "hugmynd", "hugmyndar", "f", "idea", ["abstract"], "💡", "abstract", false],
+      ["vinna", "vinnu", "vinnu", "vinnu", "f", "work", ["abstract"], "💼", "abstract", true],
+      ["ferð", "ferð", "ferð", "ferðar", "f", "trip", ["abstract"], "✈️", "abstract", false],
+      ["borgari", "borgara", "borgara", "borgara", "m", "burger", ["food"], "🍔", "food", false],
+      ["ísbíll", "ísbíl", "ísbíl", "ísbíls", "m", "ice cream truck", ["vehicle"], "🚐", "vehicle", false],
+      ["lest", "lest", "lest", "lestar", "f", "train", ["vehicle"], "🚆", "vehicle", false],
+      ["rósa", "rósu", "rósu", "rósu", "f", "rose", ["nature", "object"], "🌹", "nature", false],
+      ["rót", "rót", "rót", "rótar", "f", "root", ["nature"], "🌱", "nature", false],
+      ["grein", "grein", "grein", "greinar", "f", "branch", ["nature"], "🌿", "nature", false],
+      ["hlíð", "hlíð", "hlíð", "hlíðar", "f", "hillside", ["place", "nature"], "⛰️", "nature", false],
+      ["torg", "torg", "torgi", "torgs", "n", "town square", ["place"], "🏛️", "place", false],
+      ["stigi", "stiga", "stiga", "stiga", "m", "ladder", ["object"], "🪜", "object", false],
+      ["sófi", "sófa", "sófa", "sófa", "m", "sofa", ["object"], "🛋️", "object", false],
+      ["koddi", "kodda", "kodda", "kodda", "m", "pillow", ["object"], "🛏️", "object", false],
+      ["sæng", "sæng", "sæng", "sængur", "f", "duvet", ["object"], "🛏️", "object", false],
+      ["bursti", "bursta", "bursta", "bursta", "m", "brush", ["object"], "🪥", "object", false],
+      ["sápa", "sápu", "sápu", "sápu", "f", "soap", ["object"], "🧼", "object", true],
+      ["handklæði", "handklæði", "handklæði", "handklæðis", "n", "towel", ["object"], "🧺", "object", false],
+      ["regnhlíf", "regnhlíf", "regnhlíf", "regnhlífar", "f", "umbrella", ["object"], "☂️", "object", false],
+      ["gítar", "gítar", "gítar", "gítars", "m", "guitar", ["object"], "🎸", "object", false],
+      ["tromma", "trommu", "trommu", "trommu", "f", "drum", ["object"], "🥁", "object", false],
+      ["bolti", "bolta", "bolta", "bolta", "m", "ball", ["object"], "⚽", "object", false],
+      ["leikfang", "leikfang", "leikfangi", "leikfangs", "n", "toy", ["object"], "🧸", "object", false],
+      ["dúkka", "dúkku", "dúkku", "dúkku", "f", "doll", ["object"], "🪆", "object", false],
+      ["púsluspil", "púsluspil", "púsluspili", "púsluspils", "n", "puzzle", ["object"], "🧩", "object", false],
+      ["spil", "spil", "spili", "spils", "n", "card game", ["object"], "🃏", "object", false],
+      ["skák", "skák", "skák", "skákar", "f", "chess", ["abstract"], "♟️", "abstract", true],
+      ["peningaseðill", "peningaseðil", "peningaseðli", "peningaseðils", "m", "banknote", ["object"], "💵", "object", false],
+      ["veski", "veski", "veski", "veskis", "n", "wallet", ["object"], "👛", "object", false],
+      ["gleraugu", "gleraugu", "gleraugum", "gleraugna", "n", "glasses", ["object", "clothing"], "👓", "object", true],
+      ["skartgripur", "skartgrip", "skartgrip", "skartgrips", "m", "piece of jewelry", ["object"], "💎", "object", false],
+      ["kóróna", "kórónu", "kórónu", "kórónu", "f", "crown", ["object"], "👑", "object", false],
+      ["fáni", "fána", "fána", "fána", "m", "flag", ["object"], "🇮🇸", "object", false],
+      ["skilti", "skilti", "skilti", "skiltis", "n", "sign", ["object"], "🪧", "object", false],
+      ["ljósaperur", "ljósaperu", "ljósaperu", "ljósaperu", "f", "lightbulb", ["object"], "💡", "object", false],
+      ["rafhlaða", "rafhlöðu", "rafhlöðu", "rafhlöðu", "f", "battery", ["object"], "🔋", "object", false],
+      ["tannbursti", "tannbursta", "tannbursta", "tannbursta", "m", "toothbrush", ["object"], "🪥", "object", false],
+      ["skæri", "skæri", "skærum", "skæra", "n", "scissors", ["object"], "✂️", "object", true],
+      ["sög", "sög", "sög", "sagar", "f", "saw", ["object"], "🪚", "object", false],
+      ["skrúfjárn", "skrúfjárn", "skrúfjárni", "skrúfjárns", "n", "screwdriver", ["object"], "🪛", "object", false],
+      ["skófla", "skóflu", "skóflu", "skóflu", "f", "shovel", ["object"], "🪏", "object", false],
+      ["fötu", "fötu", "fötu", "fötu", "f", "bucket", ["object"], "🪣", "object", false],
+      ["kústur", "kúst", "kúst", "kústs", "m", "broom", ["object"], "🧹", "object", false],
+      ["svampur", "svamp", "svampi", "svamps", "m", "sponge", ["object"], "🧽", "object", false],
+      ["bílskúr", "bílskúr", "bílskúr", "bílskúrs", "m", "garage", ["building", "place"], "🏠", "place", false],
+      ["flugstöð", "flugstöð", "flugstöð", "flugstöðvar", "f", "airport terminal", ["building", "place"], "🛫", "place", false],
+      ["lestarstöð", "lestarstöð", "lestarstöð", "lestarstöðvar", "f", "train station", ["building", "place"], "🚉", "place", false],
+      ["bensínstöð", "bensínstöð", "bensínstöð", "bensínstöðvar", "f", "gas station", ["building", "place"], "⛽", "place", false],
+      ["apótek", "apótek", "apóteki", "apóteks", "n", "pharmacy", ["building", "place"], "💊", "place", false],
+      ["pósthús", "pósthús", "pósthúsi", "pósthúss", "n", "post office", ["building", "place"], "📮", "place", false],
+      ["ráðhús", "ráðhús", "ráðhúsi", "ráðhúss", "n", "city hall", ["building", "place"], "🏛️", "place", false],
+      ["kastali", "kastala", "kastala", "kastala", "m", "castle", ["building", "place"], "🏰", "place", false],
+      ["turn", "turn", "turni", "turns", "m", "tower", ["building", "place"], "🗼", "place", false],
+      ["viti", "vita", "vita", "vita", "m", "lighthouse", ["building", "place"], "🚨", "place", false],
+      ["hellir", "helli", "helli", "hellis", "m", "cave", ["place", "nature"], "🪨", "nature", false],
+      ["klettur", "klett", "kletti", "kletts", "m", "cliff", ["place", "nature"], "⛰️", "nature", false],
+      ["sandur", "sand", "sandi", "sands", "m", "sand", ["nature", "material"], "🏖️", "nature", true],
+      ["mold", "mold", "mold", "moldar", "f", "soil", ["nature", "material"], "🌱", "nature", true],
+      ["leir", "leir", "leir", "leirs", "m", "clay", ["material"], "🏺", "object", true],
+      ["gler", "gler", "gleri", "glers", "n", "glass", ["material"], "🪟", "object", true],
+      ["plast", "plast", "plasti", "plasts", "n", "plastic", ["material"], "🧴", "object", true],
+      ["pappír", "pappír", "pappír", "pappírs", "m", "paper", ["material"], "📄", "object", true],
+      ["ull", "ull", "ull", "ullar", "f", "wool", ["material"], "🧶", "clothing", true],
+      ["leður", "leður", "leðri", "leðurs", "n", "leather", ["material"], "🥾", "clothing", true],
+      ["bómull", "bómull", "bómull", "bómullar", "f", "cotton", ["material"], "👕", "clothing", true],
+      ["kopar", "kopar", "kopar", "kopars", "m", "copper", ["material"], "🪙", "object", true],
+      ["stál", "stál", "stáli", "stáls", "n", "steel", ["material"], "🔩", "object", true],
+      ["timbur", "timbur", "timbri", "timburs", "n", "wood", ["material"], "🪵", "nature", true],
+      ["hringekja", "hringekju", "hringekju", "hringekju", "f", "carousel", ["place"], "🎠", "place", false],
+      ["róla", "rólu", "rólu", "rólu", "f", "swing", ["object"], "🛝", "place", false],
+      ["rennnibraut", "rennibraut", "rennibraut", "rennibrautar", "f", "slide", ["object"], "🛝", "place", false],
+      ["skíði", "skíði", "skíði", "skíðis", "n", "ski", ["object"], "🎿", "object", false],
+      ["sleði", "sleða", "sleða", "sleða", "m", "sled", ["vehicle", "object"], "🛷", "vehicle", false],
+      ["skauti", "skauta", "skauta", "skauta", "m", "ice skate", ["object"], "⛸️", "object", false],
+      ["kajak", "kajak", "kajak", "kajaks", "m", "kayak", ["vehicle"], "🛶", "vehicle", false],
+      ["þyrla", "þyrlu", "þyrlu", "þyrlu", "f", "helicopter", ["vehicle"], "🚁", "vehicle", false],
+      ["eldflaug", "eldflaug", "eldflaug", "eldflaugar", "f", "rocket", ["vehicle"], "🚀", "vehicle", false],
+      ["dráttarvél", "dráttarvél", "dráttarvél", "dráttarvélar", "f", "tractor", ["vehicle"], "🚜", "vehicle", false],
+      ["mótorhjól", "mótorhjól", "mótorhjóli", "mótorhjóls", "n", "motorcycle", ["vehicle"], "🏍️", "vehicle", false],
+      ["vespa", "vespu", "vespu", "vespu", "f", "scooter", ["vehicle"], "🛵", "vehicle", false]
+    ];
+
+    // =========================================================================
+    // 2. SEMANTICALLY MATCHED CASE TRIGGERS (UNAMBIGUOUS, NATURAL PHRASES)
+    // =========================================================================
+    const CASE_INFO = {
+      nf: {
+        name: "Nefnifall",
+        abbr: "Nf.",
+        badgeClass: "bg-sky-50 text-[#0068B5] border-sky-200"
+      },
+      tf: {
+        name: "Þolfall",
+        abbr: "Þf.",
+        badgeClass: "bg-teal-50 text-teal-700 border-teal-200"
+      },
+      tgf: {
+        name: "Þágufall",
+        abbr: "Þgf.",
+        badgeClass: "bg-amber-50 text-amber-800 border-amber-200"
+      },
+      ef: {
+        name: "Eignarfall",
+        abbr: "Ef.",
+        badgeClass: "bg-purple-50 text-purple-700 border-purple-200"
+      }
+    };
+
+    const CASE_KEYS = ["nf", "tf", "tgf", "ef"];
+
+    const CASE_TRIGGERS = {
+      nf: [
+        { is: "hér er", en: "here is", allowedTags: ["person", "animal", "object", "food", "drink", "clothing", "vehicle", "building", "place"] },
+        { is: "þetta er", en: "this is", allowedTags: ["person", "animal", "object", "food", "drink", "clothing", "vehicle", "building", "material"] },
+        { is: "þarna er", en: "there is", allowedTags: ["person", "animal", "building", "place", "vehicle", "nature"] },
+        { is: "er til", en: "is there", massEn: "is there any", allowedTags: ["food", "drink", "object", "material"] },
+        { is: "það er", en: "it is", massEn: "there is", allowedTags: ["weather", "time", "abstract"] }
+      ],
+      tf: [
+        { is: "um", en: "about", allowedTags: ["person", "animal", "place", "abstract", "time", "nature"] },
+        { is: "ég sé", en: "I see", allowedTags: ["person", "animal", "object", "building", "place", "vehicle", "nature", "clothing"] },
+        { is: "ég kaupi", en: "I buy", allowedTags: ["object", "food", "drink", "clothing", "vehicle"] },
+        { is: "ég borða", en: "I eat", allowedTags: ["food"] },
+        { is: "ég drekk", en: "I drink", allowedTags: ["drink"] },
+        { is: "ég á", en: "I have", allowedTags: ["animal", "object", "vehicle", "clothing", "building", "person"] },
+        { is: "ég nota", en: "I use", allowedTags: ["object", "material", "vehicle"] },
+        { is: "í gegnum", en: "through", allowedTags: ["place", "nature", "building"] }
+      ],
+      tgf: [
+        { is: "frá", en: "from", allowedTags: ["person", "place", "building", "nature"] },
+        { is: "hjá", en: "at / with", allowedTags: ["person", "animal"] },
+        { is: "úr", en: "made of", allowedTags: ["material"] },
+        { is: "út úr", en: "out of", allowedTags: ["building", "place", "vehicle"] },
+        { is: "ég hjálpa", en: "I help", allowedTags: ["person", "animal"] },
+        { is: "af", en: "off / from", allowedTags: ["object", "place", "nature", "food"] },
+        { is: "með", en: "with", allowedTags: ["person", "animal", "object", "food", "drink", "clothing", "body", "abstract"] }
+      ],
+      ef: [
+        { is: "til", en: "to", allowedTags: ["place", "building", "person", "nature"] },
+        { is: "án", en: "without", allowedTags: ["person", "object", "food", "drink", "clothing", "vehicle", "abstract", "material", "body"] },
+        { is: "vegna", en: "because of", allowedTags: ["weather", "abstract", "person", "time"] },
+        { is: "innan", en: "inside", allowedTags: ["building", "place"] },
+        { is: "utan", en: "outside", allowedTags: ["building", "place"] }
+      ]
+    };
+
+    // =========================================================================
+    // 3. DECK INITIALIZATION & SEMANTIC ENGLISH PHRASE BUILDER
+    // =========================================================================
+    const NOUN_DECK = [];
+    const seenBaseSet = new Set();
+
+    for (const row of RAW_NOUNS) {
+      const [nf, tf, tgf, ef, gender, en, tags, emoji, category, isMass] = row;
+      if (seenBaseSet.has(nf)) continue;
+      const distinctCount = new Set([nf, tf, tgf, ef]).size;
+      if (distinctCount < 2) continue;
+      seenBaseSet.add(nf);
+      NOUN_DECK.push({
+        base: nf,
+        forms: { nf, tf, tgf, ef },
+        gender,
+        en,
+        tags,
+        emoji,
+        category,
+        isMass: Boolean(isMass),
+        distinctCount
+      });
+    }
+
+    const BUCKETS = {
+      4: NOUN_DECK.filter(n => n.distinctCount === 4),
+      3: NOUN_DECK.filter(n => n.distinctCount === 3),
+      2: NOUN_DECK.filter(n => n.distinctCount === 2)
+    };
+
+    function getMatchingTriggers(noun, caseKey) {
+      return CASE_TRIGGERS[caseKey].filter(t =>
+        t.allowedTags.some(tag => noun.tags.includes(tag))
+      );
+    }
+
+    function addIndefiniteArticle(enWord) {
+      const lower = enWord.toLowerCase();
+      // Skip article for proper days or plural words
+      if (/^(monday|tuesday|wednesday|thursday|friday|saturday|sunday|people|glasses|scissors|northern lights)$/.test(lower)) {
+        return enWord;
+      }
+      const needsAn = /^[aeiou]/i.test(lower) && !/^(uni|use|euro|one)/i.test(lower);
+      return `${needsAn ? "an" : "a"} ${enWord}`;
+    }
+
+    function buildEnglishPhrase(triggerObj, noun) {
+      const prefix = (noun.isMass && triggerObj.massEn) ? triggerObj.massEn : triggerObj.en;
+      if (noun.isMass) {
+        return `${prefix} ${noun.en}`;
+      }
+      return `${prefix} ${addIndefiniteArticle(noun.en)}`;
+    }
+
+    // =========================================================================
+    // 4. INSTANT PRE-MADE CARTOON ILLUSTRATIONS (OPENMOJI + TWEMOJI + SCENES)
+    // =========================================================================
+    const SCENE_THEMES = {
+      animal: {
+        wrapper: "bg-emerald-50/70",
+        svg: `<svg viewBox="0 0 200 200" class="w-full h-full"><rect width="200" height="200" fill="#ecfdf5"/><circle cx="165" cy="36" r="22" fill="#fde68a" opacity="0.75"/><path d="M0 148 Q50 128 105 144 T200 138 L200 200 L0 200 Z" fill="#a7f3d0" opacity="0.7"/></svg>`
+      },
+      nature: {
+        wrapper: "bg-sky-50/70",
+        svg: `<svg viewBox="0 0 200 200" class="w-full h-full"><rect width="200" height="200" fill="#f0f9ff"/><circle cx="42" cy="38" r="20" fill="#bae6fd" opacity="0.75"/><path d="M0 155 L58 105 L112 150 L158 112 L200 152 L200 200 L0 200 Z" fill="#bae6fd" opacity="0.55"/></svg>`
+      },
+      food: {
+        wrapper: "bg-amber-50/70",
+        svg: `<svg viewBox="0 0 200 200" class="w-full h-full"><rect width="200" height="200" fill="#fffbeb"/><circle cx="100" cy="108" r="68" fill="#fef3c7" opacity="0.9"/><circle cx="100" cy="108" r="52" fill="#fde68a" opacity="0.45"/></svg>`
+      },
+      place: {
+        wrapper: "bg-indigo-50/70",
+        svg: `<svg viewBox="0 0 200 200" class="w-full h-full"><rect width="200" height="200" fill="#eef2ff"/><rect x="0" y="142" width="200" height="58" fill="#c7d2fe" opacity="0.5"/><circle cx="158" cy="40" r="20" fill="#e0e7ff"/></svg>`
+      },
+      person: {
+        wrapper: "bg-rose-50/70",
+        svg: `<svg viewBox="0 0 200 200" class="w-full h-full"><rect width="200" height="200" fill="#fff1f2"/><circle cx="100" cy="100" r="70" fill="#ffe4e6" opacity="0.85"/></svg>`
+      },
+      vehicle: {
+        wrapper: "bg-cyan-50/70",
+        svg: `<svg viewBox="0 0 200 200" class="w-full h-full"><rect width="200" height="200" fill="#ecfeff"/><rect x="0" y="148" width="200" height="52" fill="#a5f3fc" opacity="0.55"/><circle cx="38" cy="40" r="18" fill="#cffafe"/></svg>`
+      },
+      clothing: {
+        wrapper: "bg-fuchsia-50/70",
+        svg: `<svg viewBox="0 0 200 200" class="w-full h-full"><rect width="200" height="200" fill="#fdf4ff"/><circle cx="100" cy="102" r="68" fill="#fae8ff" opacity="0.9"/></svg>`
+      },
+      body: {
+        wrapper: "bg-orange-50/70",
+        svg: `<svg viewBox="0 0 200 200" class="w-full h-full"><rect width="200" height="200" fill="#fff7ed"/><circle cx="100" cy="102" r="66" fill="#ffedd5" opacity="0.9"/></svg>`
+      },
+      abstract: {
+        wrapper: "bg-violet-50/70",
+        svg: `<svg viewBox="0 0 200 200" class="w-full h-full"><rect width="200" height="200" fill="#f5f3ff"/><circle cx="48" cy="48" r="32" fill="#ede9fe"/><circle cx="156" cy="152" r="36" fill="#ddd6fe" opacity="0.65"/></svg>`
+      },
+      object: {
+        wrapper: "bg-slate-100/80",
+        svg: `<svg viewBox="0 0 200 200" class="w-full h-full"><rect width="200" height="200" fill="#f8fafc"/><circle cx="100" cy="104" r="68" fill="#e2e8f0" opacity="0.55"/></svg>`
+      }
+    };
+
+    function emojiToCodePoints(emoji, stripFe0f = true) {
+      const pts = [];
+      for (const ch of emoji) {
+        const cp = ch.codePointAt(0);
+        if (stripFe0f && cp === 0xfe0f) continue;
+        pts.push(cp.toString(16));
+      }
+      return pts;
+    }
+
+    function getOpenMojiUrl(emoji) {
+      const hex = emojiToCodePoints(emoji, true).join("-").toUpperCase();
+      return `https://cdn.jsdelivr.net/npm/openmoji@15.0.0/color/svg/${hex}.svg`;
+    }
+
+    function getTwemojiUrl(emoji) {
+      const hex = emojiToCodePoints(emoji, true).join("-").toLowerCase();
+      return `https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${hex}.svg`;
+    }
+
+    // DOM Elements
+    const elStreakCount = document.getElementById("streak-count");
+    const elAccuracyPct = document.getElementById("accuracy-pct");
+    const elModeSelect = document.getElementById("mode-select");
+    const elHintToggleBtn = document.getElementById("hint-toggle-btn");
+    const elHintToggleDot = document.getElementById("hint-toggle-dot");
+    const elMuteToggleBtn = document.getElementById("mute-toggle-btn");
+    const elMuteIconOn = document.getElementById("mute-icon-on");
+    const elMuteIconOff = document.getElementById("mute-icon-off");
+    const elSceneWrapper = document.getElementById("scene-wrapper");
+    const elSceneBackdrop = document.getElementById("scene-backdrop");
+    const elNounImage = document.getElementById("noun-image");
+    const elEmojiFallback = document.getElementById("emoji-fallback");
+    const elTriggerText = document.getElementById("trigger-text");
+    const elBlankSlot = document.getElementById("blank-slot");
+    const elEnglishTranslation = document.getElementById("english-translation-text");
+    const elFeedbackBanner = document.getElementById("feedback-banner");
+    const elFeedbackText = document.getElementById("feedback-text");
+    const elAudioWave = document.getElementById("audio-wave");
+    const elOptionsGrid = document.getElementById("options-grid");
+    const elReplayBtn = document.getElementById("replay-audio-btn");
+    const elInlineAudioBtn = document.getElementById("inline-audio-btn");
+    const elNextBtn = document.getElementById("next-drill-btn");
+    const elNextBtnLabel = document.getElementById("next-btn-label");
+
+    function renderCartoonIllustration(noun) {
+      const theme = SCENE_THEMES[noun.category] || SCENE_THEMES.object;
+      elSceneWrapper.className = `relative pt-6 pb-6 px-6 flex flex-col items-center justify-center border-b border-slate-100 transition-colors duration-300 ${theme.wrapper}`;
+      elSceneBackdrop.innerHTML = theme.svg;
+
+      elEmojiFallback.classList.add("hidden");
+      elEmojiFallback.textContent = noun.emoji;
+      elNounImage.classList.remove("hidden");
+      elNounImage.alt = noun.en;
+
+      let triedTwemoji = false;
+      elNounImage.onerror = () => {
+        if (!triedTwemoji) {
+          triedTwemoji = true;
+          elNounImage.src = getTwemojiUrl(noun.emoji);
+        } else {
+          elNounImage.classList.add("hidden");
+          elEmojiFallback.classList.remove("hidden");
+        }
+      };
+      elNounImage.src = getOpenMojiUrl(noun.emoji);
+    }
+
+    // =========================================================================
+    // 5. APP STATE & ICELANDIC AUDIO PLAYBACK (STATIC MP3 -> GEMINI -> SPEECH)
+    // =========================================================================
+    const apiKey = ""; // Leave empty when hosted; static ./audio/*.mp3 needs no API key
+
+    const state = {
+      mode: "weighted",
+      showEnglishHint: true,
+      isMuted: false,
+      streak: 0,
+      correctFirstTries: 0,
+      totalFirstTries: 0,
+      hadWrongOnCurrent: false,
+      isAnswered: false,
+      drillIdCounter: 0,
+      currentDrill: null,
+      recentBases: [],
+      autoAdvanceTimer: null,
+      activeAudioSource: null
+    };
+
+    const ttsBufferCache = new Map();
+    const ttsInflightCache = new Map();
+    let sharedAudioCtx = null;
+
+    function getAudioContext() {
+      if (!sharedAudioCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          sharedAudioCtx = new AudioCtx();
+        }
+      }
+      return sharedAudioCtx;
+    }
+
+    function unlockAudio() {
+      const ctx = getAudioContext();
+      if (ctx && ctx.state === "suspended") {
+        ctx.resume().catch(() => {});
+      }
+    }
+
+    // Deterministic, URL-safe ASCII slug matching generate-audio.mjs
+    function phraseToSlug(phrase) {
+      const map = {
+        "á": "a", "ð": "d", "é": "e", "í": "i", "ó": "o",
+        "ú": "u", "ý": "y", "þ": "th", "æ": "ae", "ö": "o"
+      };
+      const ascii = phrase
+        .toLowerCase()
+        .replace(/[áðéíóúýþæö]/g, ch => map[ch] || ch)
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+
+      // Short FNV-1a hash of the exact Unicode phrase to prevent accent collisions
+      let hash = 0x811c9dc5;
+      for (let i = 0; i < phrase.length; i++) {
+        hash ^= phrase.charCodeAt(i);
+        hash = Math.imul(hash, 0x01000193);
+      }
+      const suffix = (hash >>> 0).toString(16).padStart(8, "0").slice(0, 6);
+      return `${ascii}-${suffix}`;
+    }
+
+    // Try loading a pre-recorded static audio clip from ./audio/<slug>.mp3
+    async function fetchStaticAudioBuffer(phrase) {
+      const ctx = getAudioContext();
+      if (!ctx) return null;
+      const slug = phraseToSlug(phrase);
+      try {
+        const res = await fetch(`./audio/${slug}.mp3`);
+        if (!res.ok) return null;
+        const arrayBuf = await res.arrayBuffer();
+        const audioBuffer = await ctx.decodeAudioData(arrayBuf);
+        ttsBufferCache.set(phrase, audioBuffer);
+        return audioBuffer;
+      } catch {
+        return null;
+      }
+    }
+
+    async function fetchWithBackoff(url, options, maxRetries = 2) {
+      let delay = 700;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        try {
+          const res = await fetch(url, options);
+          if (res.ok) return res;
+          if (res.status !== 429 && res.status < 500) return res;
+        } catch {
+          // Network error; retry below
+        }
+        if (attempt < maxRetries) {
+          await new Promise(r => setTimeout(r, delay));
+          delay *= 2;
+        }
+      }
+      return null;
+    }
+
+    function base64ToUint8Array(base64) {
+      const binaryString = atob(base64);
+      const len = binaryString.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    function pcm16BytesToAudioBuffer(bytes, sampleRate = 24000) {
+      const ctx = getAudioContext();
+      if (!ctx) return null;
+      const sampleCount = Math.floor(bytes.byteLength / 2);
+      const audioBuffer = ctx.createBuffer(1, sampleCount, sampleRate);
+      const channelData = audioBuffer.getChannelData(0);
+      const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+      for (let i = 0; i < sampleCount; i++) {
+        channelData[i] = view.getInt16(i * 2, true) / 32768;
+      }
+      return audioBuffer;
+    }
+
+    async function decodeGeminiAudioToBuffer(base64Data, mimeType) {
+      const ctx = getAudioContext();
+      if (!ctx) return null;
+      const bytes = base64ToUint8Array(base64Data);
+      const lowerMime = (mimeType || "").toLowerCase();
+
+      if (
+        lowerMime.includes("wav") ||
+        lowerMime.includes("mpeg") ||
+        lowerMime.includes("mp3") ||
+        lowerMime.includes("ogg")
+      ) {
+        try {
+          const arrayBuf = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+          return await ctx.decodeAudioData(arrayBuf);
+        } catch {
+          // Fall through to raw PCM decode if header is missing
+        }
+      }
+
+      const rateMatch = lowerMime.match(/rate=(\d+)/);
+      const sampleRate = rateMatch ? Number(rateMatch[1]) : 24000;
+      return pcm16BytesToAudioBuffer(bytes, sampleRate);
+    }
+
+    // Prefetch and cache audio: tries static ./audio/<slug>.mp3 first, then Gemini TTS
+    function prefetchPhraseAudio(phrase) {
+      if (ttsBufferCache.has(phrase)) {
+        return Promise.resolve(ttsBufferCache.get(phrase));
+      }
+      if (ttsInflightCache.has(phrase)) {
+        return ttsInflightCache.get(phrase);
+      }
+
+      const promise = (async () => {
+        try {
+          // 1) Try pre-recorded static MP3 in ./audio/ (zero API calls when hosted)
+          const staticBuf = await fetchStaticAudioBuffer(phrase);
+          if (staticBuf) return staticBuf;
+
+          // 2) Fallback to Gemini TTS (used in live preview before MP3s are generated)
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+          const payload = {
+            contents: [{
+              parts: [{
+                text: `Say the following Icelandic phrase naturally with an authentic Icelandic accent, clearly and at a moderate learner-friendly pace. Output only the spoken Icelandic phrase: "${phrase}"`
+              }]
+            }],
+            generationConfig: {
+              responseModalities: ["AUDIO"],
+              speechConfig: {
+                voiceConfig: {
+                  prebuiltVoiceConfig: { voiceName: "Aoede" }
+                }
+              }
+            },
+            model: "gemini-2.5-flash-preview-tts"
+          };
+
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 7000);
+          const response = await fetchWithBackoff(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+            signal: controller.signal
+          }, 1);
+          clearTimeout(timeoutId);
+
+          if (!response || !response.ok) return null;
+          const result = await response.json();
+          const parts = result?.candidates?.[0]?.content?.parts || [];
+          const audioPart = parts.find(p => p.inlineData && p.inlineData.data);
+          if (!audioPart) return null;
+
+          const audioBuffer = await decodeGeminiAudioToBuffer(
+            audioPart.inlineData.data,
+            audioPart.inlineData.mimeType || "audio/L16;rate=24000"
+          );
+          if (audioBuffer) {
+            ttsBufferCache.set(phrase, audioBuffer);
+          }
+          return audioBuffer;
+        } catch {
+          return null;
+        } finally {
+          ttsInflightCache.delete(phrase);
+        }
+      })();
+
+      ttsInflightCache.set(phrase, promise);
+      return promise;
+    }
+
+    function stopActiveAudio() {
+      clearTimeout(state.autoAdvanceTimer);
+      state.autoAdvanceTimer = null;
+      if (state.activeAudioSource) {
+        try {
+          state.activeAudioSource.onended = null;
+          state.activeAudioSource.stop();
+          state.activeAudioSource.disconnect();
+        } catch {}
+        state.activeAudioSource = null;
+      }
+      if ("speechSynthesis" in window) {
+        try { window.speechSynthesis.cancel(); } catch {}
+      }
+      elAudioWave.classList.add("hidden");
+      elAudioWave.classList.remove("flex");
+    }
+
+    function scheduleAutoAdvance(drillId, delayMs = 450) {
+      clearTimeout(state.autoAdvanceTimer);
+      state.autoAdvanceTimer = setTimeout(() => {
+        if (drillId === state.drillIdCounter) {
+          loadNextDrill();
+        }
+      }, delayMs);
+    }
+
+    function setAudioButtonState(mode) {
+      if (mode === "disabled") {
+        elReplayBtn.disabled = true;
+        elReplayBtn.className = "flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-400 bg-slate-100 cursor-not-allowed transition-all";
+        elInlineAudioBtn.disabled = true;
+        elInlineAudioBtn.className = "ml-1 p-2 rounded-full text-slate-300 bg-slate-100 cursor-not-allowed transition-all";
+      } else {
+        elReplayBtn.disabled = false;
+        elReplayBtn.className = "flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold text-[#0068B5] bg-sky-50 hover:bg-sky-100 border border-sky-200/80 transition-all cursor-pointer";
+        elInlineAudioBtn.disabled = false;
+        elInlineAudioBtn.className = "ml-1 p-2 rounded-full text-[#0068B5] bg-sky-50 hover:bg-sky-100 border border-sky-200/80 transition-all cursor-pointer";
+      }
+    }
+
+    async function playPhraseAudio(phrase, drillId, autoAdvanceAfter = true) {
+      unlockAudio();
+      stopActiveAudio();
+      setAudioButtonState("ready");
+
+      if (state.isMuted) {
+        if (autoAdvanceAfter) scheduleAutoAdvance(drillId, 900);
+        return;
+      }
+
+      elAudioWave.classList.remove("hidden");
+      elAudioWave.classList.add("flex");
+
+      let finished = false;
+      let safetyTimer = null;
+      const finishPlayback = () => {
+        if (finished) return;
+        finished = true;
+        clearTimeout(safetyTimer);
+        if (drillId !== state.drillIdCounter) return;
+        elAudioWave.classList.add("hidden");
+        elAudioWave.classList.remove("flex");
+        if (autoAdvanceAfter) scheduleAutoAdvance(drillId, 450);
+      };
+
+      safetyTimer = setTimeout(finishPlayback, 3500);
+
+      // 1) Use pre-recorded ./audio/<slug>.mp3 (or Gemini TTS fallback) via Web Audio API
+      const audioBuffer = await prefetchPhraseAudio(phrase);
+      if (drillId !== state.drillIdCounter || finished) return;
+
+      if (audioBuffer) {
+        try {
+          const ctx = getAudioContext();
+          if (ctx) {
+            if (ctx.state === "suspended") {
+              await ctx.resume();
+            }
+            const source = ctx.createBufferSource();
+            source.buffer = audioBuffer;
+            source.connect(ctx.destination);
+            state.activeAudioSource = source;
+
+            clearTimeout(safetyTimer);
+            safetyTimer = setTimeout(finishPlayback, Math.max(3500, Math.ceil(audioBuffer.duration * 1000) + 800));
+
+            source.onended = () => {
+              if (state.activeAudioSource === source) state.activeAudioSource = null;
+              finishPlayback();
+            };
+            source.start(0);
+            return;
+          }
+        } catch {
+          // Fall through to Web Speech API
+        }
+      }
+
+      // 2) Seamless fallback to browser speechSynthesis (is-IS / is / default)
+      if ("speechSynthesis" in window) {
+        try {
+          const utterance = new SpeechSynthesisUtterance(phrase);
+          utterance.lang = "is-IS";
+          utterance.rate = 0.92;
+          const voices = window.speechSynthesis.getVoices();
+          const isVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("is"));
+          if (isVoice) utterance.voice = isVoice;
+
+          utterance.onend = finishPlayback;
+          utterance.onerror = finishPlayback;
+          window.speechSynthesis.speak(utterance);
+          return;
+        } catch {}
+      }
+
+      setTimeout(finishPlayback, 1200);
+    }
+
+    // =========================================================================
+    // 6. DRILL GENERATION & INTERACTION
+    // =========================================================================
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function pickNoun() {
+      let pool = NOUN_DECK;
+
+      if (state.mode === "4form" && BUCKETS[4].length > 0) {
+        pool = BUCKETS[4];
+      } else if (state.mode === "weighted") {
+        const r = Math.random();
+        if (r < 0.60 && BUCKETS[4].length > 0) pool = BUCKETS[4];
+        else if (r < 0.85 && BUCKETS[3].length > 0) pool = BUCKETS[3];
+        else if (BUCKETS[2].length > 0) pool = BUCKETS[2];
+      }
+
+      const fresh = pool.filter(n => !state.recentBases.includes(n.base));
+      const candidates = fresh.length > 0 ? fresh : pool;
+      return candidates[Math.floor(Math.random() * candidates.length)];
+    }
+
+    function createDrill() {
+      const noun = pickNoun();
+
+      const validCases = CASE_KEYS.filter(c => getMatchingTriggers(noun, c).length > 0);
+      const targetCase = validCases[Math.floor(Math.random() * validCases.length)];
+      const matchingTriggers = getMatchingTriggers(noun, targetCase);
+      const triggerObj = matchingTriggers[Math.floor(Math.random() * matchingTriggers.length)];
+
+      const correctForm = noun.forms[targetCase];
+      const options = shuffleArray([
+        noun.forms.nf,
+        noun.forms.tf,
+        noun.forms.tgf,
+        noun.forms.ef
+      ]);
+
+      return {
+        noun,
+        targetCase,
+        trigger: triggerObj.is,
+        triggerEn: triggerObj.en,
+        englishPhrase: buildEnglishPhrase(triggerObj, noun),
+        correctForm,
+        options,
+        fullPhrase: `${triggerObj.is} ${correctForm}`
+      };
+    }
+
+    function updateStatsUI() {
+      elStreakCount.textContent = state.streak;
+      if (state.totalFirstTries === 0) {
+        elAccuracyPct.textContent = "—";
+      } else {
+        const pct = Math.round((state.correctFirstTries / state.totalFirstTries) * 100);
+        elAccuracyPct.textContent = `${pct}%`;
+      }
+    }
+
+    function showFeedback(type, text, extraClass = "") {
+      elFeedbackText.textContent = text;
+      elFeedbackBanner.classList.remove("hidden");
+      elFeedbackBanner.classList.add("inline-flex");
+      if (type === "wrong") {
+        elFeedbackBanner.className = "inline-flex items-center gap-2 text-xs sm:text-sm font-bold px-3.5 py-1 rounded-full border bg-red-50 text-red-600 border-red-200 animate-pop";
+      } else {
+        elFeedbackBanner.className = `inline-flex items-center gap-2 text-xs sm:text-sm font-bold px-3.5 py-1 rounded-full border animate-pop ${extraClass}`;
+      }
+    }
+
+    function hideFeedback() {
+      elFeedbackBanner.classList.add("hidden");
+      elFeedbackBanner.classList.remove("inline-flex");
+    }
+
+    function loadNextDrill() {
+      stopActiveAudio();
+      state.drillIdCounter++;
+      const thisDrillId = state.drillIdCounter;
+
+      const drill = createDrill();
+      state.currentDrill = drill;
+
+      state.recentBases.push(drill.noun.base);
+      if (state.recentBases.length > 20) state.recentBases.shift();
+
+      state.hadWrongOnCurrent = false;
+      state.isAnswered = false;
+
+      renderCartoonIllustration(drill.noun);
+
+      elTriggerText.textContent = drill.trigger;
+      elBlankSlot.textContent = "______";
+      elBlankSlot.className = "inline-block min-w-[6.5rem] border-b-4 border-slate-300 pb-0.5 px-2 text-slate-400 transition-all duration-200";
+
+      elEnglishTranslation.textContent = drill.englishPhrase;
+      elEnglishTranslation.classList.toggle("hidden", !state.showEnglishHint);
+
+      hideFeedback();
+      setAudioButtonState("disabled");
+      elNextBtnLabel.textContent = "Sleppa";
+
+      prefetchPhraseAudio(drill.fullPhrase);
+
+      elOptionsGrid.innerHTML = "";
+      drill.options.forEach((formText, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.dataset.optionIndex = String(idx);
+        btn.className = "relative w-full py-4 px-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-[#0068B5] hover:bg-sky-50/50 active:scale-[0.98] text-lg font-bold text-slate-800 shadow-2xs transition-all duration-150 cursor-pointer flex items-center justify-center";
+        btn.innerHTML = `
+          <span class="hidden sm:inline-block absolute left-3 top-1/2 -translate-y-1/2 text-[11px] font-mono font-semibold text-slate-300">${idx + 1}</span>
+          <span>${formText}</span>
+        `;
+        btn.addEventListener("click", () => handleOptionClick(btn, formText, thisDrillId));
+        elOptionsGrid.appendChild(btn);
+      });
+    }
+
+    function handleOptionClick(buttonEl, chosenForm, drillId) {
+      unlockAudio();
+      if (state.isAnswered || drillId !== state.drillIdCounter || buttonEl.disabled) return;
+      const drill = state.currentDrill;
+
+      if (chosenForm === drill.correctForm) {
+        state.isAnswered = true;
+        if (!state.hadWrongOnCurrent) {
+          state.streak++;
+          state.correctFirstTries++;
+          state.totalFirstTries++;
+        } else {
+          state.totalFirstTries++;
+        }
+        updateStatsUI();
+
+        buttonEl.className = "relative w-full py-4 px-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-lg font-extrabold text-emerald-800 shadow-sm transition-all duration-150 flex items-center justify-center";
+        Array.from(elOptionsGrid.children).forEach(b => { b.disabled = true; });
+
+        elBlankSlot.textContent = drill.correctForm;
+        elBlankSlot.className = "inline-block min-w-[6.5rem] border-b-4 border-emerald-500 pb-0.5 px-2 text-emerald-700 transition-all duration-200";
+
+        const caseMeta = CASE_INFO[drill.targetCase];
+        showFeedback("correct", `${caseMeta.name} (${caseMeta.abbr})`, caseMeta.badgeClass);
+
+        elNextBtnLabel.textContent = "Næsta";
+
+        playPhraseAudio(drill.fullPhrase, drillId, true);
+      } else {
+        state.hadWrongOnCurrent = true;
+        state.streak = 0;
+        updateStatsUI();
+
+        buttonEl.disabled = true;
+        buttonEl.className = "relative w-full py-4 px-4 rounded-2xl border-2 border-red-300 bg-red-50 text-lg font-bold text-red-400 line-through cursor-not-allowed animate-shake flex items-center justify-center";
+        showFeedback("wrong", "Rangt — reyndu aftur");
+      }
+    }
+
+    // =========================================================================
+    // 7. EVENT LISTENERS, KEYBOARD SHORTCUTS & 300-WORD MODAL
+    // =========================================================================
+    elModeSelect.addEventListener("change", () => {
+      unlockAudio();
+      state.mode = elModeSelect.value;
+      loadNextDrill();
+    });
+
+    elHintToggleBtn.addEventListener("click", () => {
+      unlockAudio();
+      state.showEnglishHint = !state.showEnglishHint;
+      elHintToggleDot.className = state.showEnglishHint
+        ? "w-2 h-2 rounded-full bg-emerald-500"
+        : "w-2 h-2 rounded-full bg-slate-300";
+      elEnglishTranslation.classList.toggle("hidden", !state.showEnglishHint);
+    });
+
+    elMuteToggleBtn.addEventListener("click", () => {
+      unlockAudio();
+      state.isMuted = !state.isMuted;
+      elMuteIconOn.classList.toggle("hidden", state.isMuted);
+      elMuteIconOff.classList.toggle("hidden", !state.isMuted);
+      if (state.isMuted) stopActiveAudio();
+    });
+
+    function handleReplayClick() {
+      unlockAudio();
+      if (state.isAnswered && state.currentDrill) {
+        clearTimeout(state.autoAdvanceTimer);
+        playPhraseAudio(state.currentDrill.fullPhrase, state.drillIdCounter, false);
+      }
+    }
+
+    elReplayBtn.addEventListener("click", handleReplayClick);
+    elInlineAudioBtn.addEventListener("click", handleReplayClick);
+
+    elNextBtn.addEventListener("click", () => {
+      unlockAudio();
+      loadNextDrill();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      unlockAudio();
+      if (elDeckModal.classList.contains("flex")) {
+        if (e.key === "Escape") closeDeckModal();
+        return;
+      }
+      if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+
+      if (["1", "2", "3", "4"].includes(e.key)) {
+        const idx = Number(e.key) - 1;
+        const btn = elOptionsGrid.children[idx];
+        if (btn && !btn.disabled) btn.click();
+      } else if (e.key.toLowerCase() === "r") {
+        if (!elReplayBtn.disabled) elReplayBtn.click();
+      }
+    });
+
+    const elDeckModal = document.getElementById("deck-modal");
+    const elOpenDeckBtn = document.getElementById("open-deck-btn");
+    const elCloseDeckBtn = document.getElementById("close-deck-btn");
+    const elDeckSearch = document.getElementById("deck-search");
+    const elDeckTableBody = document.getElementById("deck-table-body");
+    const elDeckSummaryText = document.getElementById("deck-summary-text");
+    const deckFilterBtns = document.querySelectorAll(".deck-filter-btn");
+    let activeDeckFilter = "all";
+
+    function renderDeckTable() {
+      const q = elDeckSearch.value.trim().toLowerCase();
+      const filtered = NOUN_DECK.filter(n => {
+        if (activeDeckFilter !== "all" && String(n.distinctCount) !== activeDeckFilter) return false;
+        if (!q) return true;
+        return (
+          n.base.toLowerCase().includes(q) ||
+          n.en.toLowerCase().includes(q) ||
+          n.forms.tf.toLowerCase().includes(q) ||
+          n.forms.tgf.toLowerCase().includes(q) ||
+          n.forms.ef.toLowerCase().includes(q)
+        );
+      });
+
+      elDeckSummaryText.textContent = `${NOUN_DECK.length} orð alls · 4 myndir: ${BUCKETS[4].length} · 3 myndir: ${BUCKETS[3].length} · 2 myndir: ${BUCKETS[2].length}`;
+
+      elDeckTableBody.innerHTML = filtered.map(n => `
+        <tr class="hover:bg-slate-50/80 transition-colors">
+          <td class="py-2 pr-2">
+            <img src="${getOpenMojiUrl(n.emoji)}" alt="${n.en}" loading="lazy" class="w-8 h-8 object-contain" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{textContent:'${n.emoji}',className:'text-xl'}))" />
+          </td>
+          <td class="py-2 px-2 font-bold text-slate-900">${n.forms.nf}</td>
+          <td class="py-2 px-2 text-slate-700">${n.forms.tf}</td>
+          <td class="py-2 px-2 text-slate-700">${n.forms.tgf}</td>
+          <td class="py-2 px-2 text-slate-700">${n.forms.ef}</td>
+          <td class="py-2 pl-2 text-right text-xs text-slate-500">
+            ${n.en}
+            <span class="ml-1 inline-block px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-500 font-semibold">${n.distinctCount}</span>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function openDeckModal() {
+      renderDeckTable();
+      elDeckModal.classList.remove("hidden");
+      elDeckModal.classList.add("flex");
+    }
+
+    function closeDeckModal() {
+      elDeckModal.classList.add("hidden");
+      elDeckModal.classList.remove("flex");
+    }
+
+    elOpenDeckBtn.addEventListener("click", openDeckModal);
+    elCloseDeckBtn.addEventListener("click", closeDeckModal);
+    elDeckModal.addEventListener("click", (e) => {
+      if (e.target === elDeckModal) closeDeckModal();
+    });
+    elDeckSearch.addEventListener("input", renderDeckTable);
+
+    deckFilterBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeDeckFilter = btn.dataset.filter;
+        deckFilterBtns.forEach(b => {
+          b.className = "deck-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-200 text-slate-600 hover:bg-slate-100";
+        });
+        btn.className = "deck-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white";
+        renderDeckTable();
+      });
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      updateStatsUI();
+      loadNextDrill();
+    });
+  </script>
+</body>
+</html>
